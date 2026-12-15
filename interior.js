@@ -202,7 +202,7 @@ const views={Layout:null,Hall:[1.58,5.3,0],Kitchen:[.55,4.45,-1.65],Basin:[.68,1
 for(let [name,x,z] of [['Kitchen',-1.15,4.55],['Utility',-2.6,4.72],['Washroom',-.78,2.77],['Basin',-.6,1.82],['Toilet',-.78,.39],['Bedroom',5.05,3.60],['Hall',1.58,1.82],['Entry',2.11,5.78]]){
 let c=document.createElement('canvas');c.width=512;c.height=116;let g=c.getContext('2d');g.fillStyle='#163e35';g.beginPath();g.roundRect(2,2,508,112,54);g.fill();g.fillStyle='white';g.font='500 55px Arial';g.textAlign='center';g.fillText(name,256,78);let map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;let tag=new T.Sprite(new T.SpriteMaterial({map,depthTest:false}));tag.renderOrder=100;tag.position.set(x,1.08,z);tag.scale.set(1.44,.326,1);tag.name=name==='Entry'?'Hall':name;S.add(tag);tags.push(tag)}
 const $=id=>document.getElementById(id),photo=$('photo'),stage360=$('stage360'),viewWrap=$('viewWrap'),hotspots=$('hotspots'),buttons=[],clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),ray=new T.Raycaster(),cursor=new T.Vector2();
-let pos=[1.46,5.3],target=[1.25,2.9],angle=0,pitch=-.31,zoom=1,layout=false,anim,active,photoMode=true,px=50,py=50,pzoom=1;
+let pos=[1.46,5.3],target=[1.25,2.9],angle=0,pitch=-.31,zoom=1,layout=false,anim,active,photoMode=false,px=50,py=50,pzoom=1;
 const roomPhotos={
  Hall:{src:'panorama.png',x:50,y:50,z:1,fit:'cover',hs:[{l:'Kitchen →',x:22,y:58,to:'Kitchen'},{l:'Basin & Bath →',x:38,y:64,to:'Basin'},{l:'Bedroom →',x:78,y:60,to:'Bedroom'},{l:'3D Layout',x:50,y:84,to:'Layout'}]},
  Kitchen:{src:'Kitchen-AI.png',x:50,y:52,z:1,fit:'contain',hs:[{l:'Utility Corner →',x:68,y:64,to:'Utility'},{l:'← Hall',x:22,y:82,to:'Hall'}]},
