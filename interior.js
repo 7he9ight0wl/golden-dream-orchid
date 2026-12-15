@@ -9,12 +9,13 @@ const box=new T.BoxGeometry(),mats={},walls=[],floors=[],tops=[],tags=[],barrier
 function grain(color,n,r){let data=new Uint8Array(256*256*4);for(let i=0;i<data.length;i+=4){data[i]=data[i+1]=data[i+2]=255-n*Math.random();data[i+3]=255}let map=new T.DataTexture(data,256,256);map.magFilter=T.LinearFilter;map.needsUpdate=true;return new T.MeshStandardMaterial({color,map,roughness:r})}
 const loader=new T.TextureLoader();
 function photoTex(src,ox,oy,rx,ry){let t=loader.load(src,()=>draw());t.colorSpace=T.SRGBColorSpace;t.offset.set(ox,oy);t.repeat.set(rx,ry);t.anisotropy=4;return t}
-const stone=new T.MeshStandardMaterial({map:photoTex('granite.jpg',0,0,1,1),roughness:.14,envMap:env,envMapIntensity:.7});
+const stoneBump=grain(0xffffff,180,.14).map;
+const stone=new T.MeshStandardMaterial({map:photoTex('granite.jpg',0,0,1,1),bumpMap:stoneBump,bumpScale:.003,roughness:.14,envMap:env,envMapIntensity:.7});
 const paint=grain(0xfff6e6,11,.85),tile=grain(0xebe2d3,14,.14);
 paint.envMap=env;paint.envMapIntensity=.22;tile.envMap=env;tile.envMapIntensity=.62;
-const wallTileMat=new T.MeshStandardMaterial({map:photoTex('room2.jpg',.48,.48,.22,.22),roughness:.14,envMap:env,envMapIntensity:.6});
-const kTileMat=new T.MeshStandardMaterial({map:photoTex('ktile.jpg',0,0,1,1),roughness:.12,envMap:env,envMapIntensity:.65});
-const bathFloorMat=new T.MeshStandardMaterial({map:photoTex('bfloor.jpg',0,0,1,1),roughness:.24,envMap:env,envMapIntensity:.42});
+const wallTileMat=new T.MeshStandardMaterial({map:photoTex('room2.jpg',.48,.48,.22,.22),bumpMap:stoneBump,bumpScale:.0015,roughness:.14,envMap:env,envMapIntensity:.6});
+const kTileMat=new T.MeshStandardMaterial({map:photoTex('ktile.jpg',0,0,1,1),bumpMap:stoneBump,bumpScale:.0015,roughness:.12,envMap:env,envMapIntensity:.65});
+const bathFloorMat=new T.MeshStandardMaterial({map:photoTex('bfloor.jpg',0,0,1,1),bumpMap:stoneBump,bumpScale:.0025,roughness:.24,envMap:env,envMapIntensity:.42});
 const kadappaMat=new T.MeshStandardMaterial({color:0x363634,roughness:.28,envMap:env,envMapIntensity:.45});
 const oakMat=new T.MeshStandardMaterial({color:oak,roughness:.45,envMap:env,envMapIntensity:.3});
 const kitViewTex=photoTex('view7.jpg',0,0,1,1);
@@ -27,7 +28,7 @@ X(0,-.75,1.37);X(0,2.23,4.01);X(0,5.48,5.6);X(3.15,-.75,3.65);X(3.15,4.59,5.6);X
 for(let [x,z,d] of [[0,4.745,1.47],[3.15,4.12,.94]]){for(let a of [-1,1])b(x,1.08,z+a*d/2,.14,2.16,.05,oakMat);tops.push(b(x,2.47,z,.12,.7,d+.06,paint))}
 tops.push(b(0,2.47,1.80,.12,.7,.92,paint));
 for(let a=0;a<2;a++)for(let j=0;j<3;j++)tops.push(b(-1.14+a*.75,2.40,.30+j*1.12,.74,.03,1.10,0xe6e1d6));
-tops.push(b(2.11,1.4,5.6,.98,2.8,.09,oakMat));
+tops.push(b(2.11,2.47,5.6,.98,.7,.09,paint));
 const atlas=new T.TextureLoader().load('materials.png',()=>{for(let map of maps){map.image=atlas.image;map.needsUpdate=true}draw()});
 const maps=[];
 function patch(x,y){let map=atlas.clone();map.colorSpace=T.SRGBColorSpace;map.repeat.set(.488,.488);map.offset.set(.006+x*.5,.006+y*.5);map.anisotropy=4;maps.push(map);return map}
@@ -165,7 +166,8 @@ b(3.07,1.23,1.61,.13,2.46,.12,paint);b(3.07,2.42,.84,.13,.12,1.57,paint);
 pipe(2.42,.965,5.516,.056,.045,steel,'z');pipe(2.362,.965,5.461,.017,.158,steel,'x');
 for(let obj of S.children)if(obj.isMesh&&obj.position.y>2.25&&!walls.includes(obj)&&!tops.includes(obj))tops.push(obj);
 for(let [lx,ly,lz,li] of [[-1.3,2.3,4.7,1.45],[-.78,2.25,2.7,1.2],[-.78,2.25,.55,1.2],[-.78,2.15,1.78,1.1],[5.05,2.3,3.6,1.5],[1.58,2.45,3.7,1.1]]){let pl=new T.PointLight(0xfff5e4,li,4.8);pl.position.set(lx,ly,lz);S.add(pl)}
-const doors=[],doorMeshes=[],doorMat=new T.MeshStandardMaterial({map:photoTex('door.jpg',0,0,1,1),roughness:.38,envMap:env,envMapIntensity:.35});
+const doors=[],doorMeshes=[],doorMat=new T.MeshStandardMaterial({map:photoTex('door.jpg',0,0,1,1),bumpMap:stoneBump,bumpScale:.0012,roughness:.36,envMap:env,envMapIntensity:.38});
+tops.push(b(2.11,1.4,5.6,.98,2.8,.09,doorMat));
 function makeDoor(hx,hz,len,dir,rotOpen,roomName){
  let g=new T.Group();g.position.set(hx,0,hz);S.add(g);
  let leaf=new T.Mesh(box,doorMat);leaf.castShadow=leaf.receiveShadow=true;
