@@ -1,0 +1,226 @@
+import {RoomEnvironment} from './RoomEnvironment.js';
+import {RoundedBoxGeometry} from './RoundedBoxGeometry.js';
+import * as T from './three.module.min.js';
+const S=new T.Scene,C=new T.PerspectiveCamera(72,1,.025,60),R=new T.WebGLRenderer({alpha:true,antialias:true}),E=R.domElement;
+document.body.append(E);document.querySelector('#tip').remove();R.setPixelRatio(Math.min(2,devicePixelRatio));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.06;
+const pm=new T.PMREMGenerator(R),env=pm.fromScene(new RoomEnvironment(R),.04).texture;pm.dispose();S.environment=env;S.environmentIntensity=.38;
+const sun=new T.DirectionalLight(0xfff3e4,1.15);sun.position.set(-3,9,4);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9});sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.013;S.add(sun,new T.HemisphereLight(0xfffcff,0xffe2bc,1.25));
+const box=new T.BoxGeometry(),mats={},walls=[],floors=[],tops=[],tags=[],barriers=[],ink=0x2e3030,w=0xfffdf3,oak=0xb79f80;
+function grain(color,n,r){let data=new Uint8Array(256*256*4);for(let i=0;i<data.length;i+=4){data[i]=data[i+1]=data[i+2]=255-n*Math.random();data[i+3]=255}let map=new T.DataTexture(data,256,256);map.magFilter=T.LinearFilter;map.needsUpdate=true;return new T.MeshStandardMaterial({color,map,roughness:r})}
+const stone=grain(0xb9afa3,210,.15),paint=grain(0xfff6e6,11,.85),tile=grain(0xebe2d3,14,.14);
+stone.envMap=env;stone.envMapIntensity=.65;paint.envMap=env;paint.envMapIntensity=.22;tile.envMap=env;tile.envMapIntensity=.62;
+const wallTileMat=new T.MeshStandardMaterial({color:0xebe6dd,roughness:.16,envMap:env,envMapIntensity:.55});
+const kTileMat=new T.MeshStandardMaterial({color:0xf5f2e9,roughness:.14,envMap:env,envMapIntensity:.6});
+const bathFloorMat=new T.MeshStandardMaterial({color:0xbebbb3,roughness:.26,envMap:env,envMapIntensity:.38});
+const kadappaMat=new T.MeshStandardMaterial({color:0x474642,roughness:.32,envMap:env,envMapIntensity:.4});
+const oakMat=new T.MeshStandardMaterial({color:oak,roughness:.45,envMap:env,envMapIntensity:.3});
+function b(x,y,z,a,h,d,m,g=box){let obj=new T.Mesh(g,m.isMaterial?m:(mats[m]??=new T.MeshStandardMaterial({color:m})));obj.position.set(x,y,z);obj.scale.set(a,h,d);obj.castShadow=obj.receiveShadow=true;S.add(obj);return obj}
+const rooms=[[0,-.75,3.15,6.35],[-3,3.92,3,1.68],[-1.52,-.21,1.52,3.38],[3.15,2.2,3.15,3.4]];
+for(let [x,z,a,d] of rooms){b(x+a/2,-.092,z+d/2,a,.175,d,0x827767);let A=Math.round(a/.59),D=Math.round(d/.59);for(let j=0;j<A;j++)for(let k=0;k<D;k++)floors.push(b(x+(j+.5)*a/A,-.005,z+(k+.5)*d/D,a/A-.005,.01,d/D-.005,tile));tops.push(b(x+a/2,2.82,z+d/2,a,.04,d,w));let l=new T.PointLight(0xfff6e9,1.25,5);l.position.set(x+a/2,2.25,z+d/2);S.add(l)}
+function wall(x,z,a,d){walls.push(b(x,1.4,z,a,2.8,d,paint));b(x,.052,z,a+.018,.104,d+.018,0xb5a991);barriers.push([x,z,a,d])}
+const X=(x,a,c)=>wall(x,(a+c)/2,.09,c-a),Z=(z,a,c)=>wall((a+c)/2,z,c-a,.09);
+X(0,-.75,1.37);X(0,2.23,4.01);X(0,5.48,5.6);X(3.15,-.75,3.65);X(3.15,4.59,5.6);X(6.30,2.2,5.6);Z(5.6,-3,1.62);Z(5.6,2.6,6.30);X(-3,3.92,5.6);Z(3.92,-3,-2.85);Z(3.92,-1.75,0);b(-2.3,.5775,3.92,1.10,1.155,.09,paint);tops.push(b(-2.3,2.50,3.92,1.10,.60,.09,paint));Z(-.21,-1.52,0);Z(3.17,-1.52,0);X(-1.52,-.21,3.17);for(let z of [1.29,2.23]){Z(z,-1.52,-1.3);Z(z,-.26,0);tops.push(b(-.78,2.47,z,1.06,.7,.1,paint))}
+for(let [x,z,d] of [[0,4.745,1.47],[3.15,4.12,.94]]){for(let a of [-1,1])b(x,1.08,z+a*d/2,.14,2.16,.05,oakMat);tops.push(b(x,2.47,z,.12,.7,d+.06,paint))}
+tops.push(b(0,2.47,1.80,.12,.7,.92,paint));
+for(let a=0;a<2;a++)for(let j=0;j<3;j++)tops.push(b(-1.14+a*.75,2.40,.30+j*1.12,.74,.03,1.10,0xe6e1d6));
+tops.push(b(2.11,1.4,5.6,.98,2.8,.09,oakMat));
+const atlas=new T.TextureLoader().load('materials.png',()=>{for(let map of maps){map.image=atlas.image;map.needsUpdate=true}draw()});
+const maps=[];
+function patch(x,y){let map=atlas.clone();map.colorSpace=T.SRGBColorSpace;map.repeat.set(.488,.488);map.offset.set(.006+x*.5,.006+y*.5);map.anisotropy=4;maps.push(map);return map}
+const living=patch(0,1),bed=patch(1,1);
+paint.map=patch(0,0);paint.color.set(0xffffff);paint.bumpMap=null;
+tile.map=patch(1,0);tile.color.set(0xffffff);tile.roughness=.16;tile.bumpMap=null;
+function shading(mat,isTile){
+ mat.onBeforeCompile=shader=>{
+ shader.uniforms.living={value:living};shader.uniforms.bed={value:bed};
+ shader.vertexShader='varying vec3 wp;\n'+shader.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nwp=(modelMatrix*vec4(transformed,1.)).xyz;');
+ shader.fragmentShader='varying vec3 wp;uniform sampler2D living;uniform sampler2D bed;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',(isTile?`
+ vec3 rd=normalize(wp-cameraPosition);rd.y=-rd.y;
+ float wz=wp.x>3.15?2.2:-.75;
+ vec3 hit=wp+rd*((wz-wp.z)/min(-.001,rd.z));
+ vec2 uv=vec2((hit.x-(wp.x>3.15?3.47:.32))/2.51,(hit.y-.44)/1.92);
+ if(rd.z<0.&&wp.x>0.&&min(uv.x,uv.y)>0.&&max(uv.x,uv.y)<1.){
+ vec2 st=uv*.488+.006+vec2(wp.x>3.15?.5:0.,.5);
+ vec3 glow=texture2D(living,st,1.7).rgb;
+ outgoingLight=mix(outgoingLight,glow,.34);
+ }
+ float edge=min(abs(wp.x),min(abs(wp.x-3.15),abs(wp.z-wz)));
+ outgoingLight*=.82+.18*smoothstep(0.,.28,edge);`:`
+ float falloff=min(wp.y,2.8-wp.y);
+ outgoingLight*=.72+.28*smoothstep(.0,.56,falloff);
+ outgoingLight*=.88+.12*smoothstep(.0,.6,min(abs(wp.z),abs(wp.z-5.6)));`)+'\n#include <opaque_fragment>');
+ };mat.customProgramCacheKey=()=>isTile?'tile':'plaster'
+}
+shading(tile,true);shading(paint,false);
+
+for(let [x,z,a] of [[0,-.75,3.15],[3.15,2.2,3.15]]){barriers.push([x+a/2,z,a,.1]);Z(z,x,x+.32);Z(z,x+a-.32,x+a);b(x+a/2,.22,z,a-.64,.44,.1,paint);tops.push(b(x+a/2,2.58,z,a-.64,.44,.1,paint));b(x+a/2,1.4,z,a-.64,1.92,.025,new T.MeshBasicMaterial({map:x===0?living:bed})).castShadow=false;
+b(x+a/2,.44,z+.05,a-.58,.046,.16,0x6e6358);
+for(let dx of [x+.32,x+a-.32])b(dx,1.4,z+.02,.035,1.92,.05,ink);for(let dy of [.45,2.35])b(x+a/2,dy,z+.02,a-.62,.035,.05,ink);
+let cols=x===0?3:2;for(let c=1;c<cols;c++)b(x+.32+c*(a-.64)/cols,1.4,z+.02,.03,1.92,.04,ink);
+for(let r=1;r<=6;r++)b(x+a/2,.44+r*.27,z+.025,a-.64,.012,.012,ink);
+let l=new T.PointLight(0xfffafa,2.1,5);l.position.set(x+a/2,1.71,z+.57);S.add(l);b(x+a/2,2.47,z+.09,1.12,.05,.052,w)}
+b(-1.125,.86,5.24,2.15,.075,.62,stone);b(-.08,.41,5.24,.065,.82,.62,stone);for(let x of [-1.48,-.78])b(x,.41,5.24,.045,.82,.6,kadappaMat);
+b(-2.60,1.4,5.26,.84,2.8,.68,paint);b(-2.60,.052,4.91,.86,.104,.02,0xb5a991);b(-2.17,1.4,5.24,.03,2.8,.64,paint);
+for(let a=0;a<2;a++)for(let j=0;j<5;j++)b(-2.15,.99+j*.294,5.08+a*.32,.015,.29,.315,kTileMat);
+b(-1.82,.91,5.23,.66,.04,.44,0xa0aaa6);b(-1.82,.932,5.23,.57,.01,.35,0x475256);
+function tap(x,y,z){b(x,y,z,.034,.28,.034,ink);b(x,y+.14,z-.08,.034,.034,.19,ink)}
+const oval=new T.SphereGeometry(.55,32,18);
+const basinMat=new T.MeshStandardMaterial({color:0xf7f7f4,roughness:.14,metalness:.04,envMap:env,envMapIntensity:.45});
+const basinTile=new T.MeshStandardMaterial({color:0xdad8d0,roughness:.22,envMap:env,envMapIntensity:.3});
+
+const porcelain=new T.MeshStandardMaterial({color:0xf8f9f6,roughness:.21}),steel=new T.MeshStandardMaterial({color:0x92999b,metalness:.48,roughness:.26});
+function pipe(x,y,z,r,h,m,dir='y'){let o=b(x,y,z,r,h,r,m,new T.CylinderGeometry(1,1,1,28));if(dir==='x')o.rotation.z=Math.PI/2;if(dir==='z')o.rotation.x=Math.PI/2;return o}
+for(let [lo,hi] of [[-.16,1.245],[2.275,3.12]]){
+ for(let i=0;i<3;i++)for(let j=0;j<8;j++){
+ let h=.297,y=.15+.3*j;
+ for(let z of [lo+.008,hi-.008])if(z<.45||z>2.95)b(-1.23+i*.47,y,z,.468,h,.014,wallTileMat);
+ for(let x of [-1.464,-.056])b(x,y,lo+(i+.5)*(hi-lo)/3,.014,h,(hi-lo)/3-.003,wallTileMat);
+ }
+ for(let i=0;i<5;i++)for(let j=0;j<4;j++)b(-1.32+i*.28,.005,lo+(j+.5)*(hi-lo)/4,.278,.009,(hi-lo)/4-.003,bathFloorMat);
+ pipe(-1.22,.016,lo+.32,.054,.006,steel);for(let a=-2;a<=2;a++)b(-1.22+.014*a,.02,lo+.32,.006,.002,.066,ink);
+}
+steel.envMap=env;steel.envMapIntensity=1.65;steel.metalness=.93;steel.roughness=.19;
+porcelain.envMap=env;porcelain.envMapIntensity=.35;
+function round(x,y,z,a,h,d,r,m){return b(x,y,z,1,1,1,m,new RoundedBoxGeometry(a,h,d,3,r))}
+function hose(coords,r,m){let curve=new T.CatmullRomCurve3(coords.map(t=>new T.Vector3(...t)));return b(0,0,0,1,1,1,m,new T.TubeGeometry(curve,42,r,12,false))}
+const profile=[[.15,0],[.155,.035],[.114,.15],[.119,.21],[.167,.256],[.196,.33],[.193,.37],[.176,.386],[.143,.38],[.127,.31],[.065,.26],[0,.25]].map(([r,h])=>new T.Vector2(r,h));
+b(-.78,.012,.305,1,1,1.32,porcelain,new T.LatheGeometry(profile,64));
+
+round(-.78,.29,.09,.31,.19,.26,.04,porcelain);
+for(let [y,m] of [[.41,0xb5b6ae],[.422,porcelain]]){let seat=b(-.78,y,.31,.169,.233,.17,m,new T.TorusGeometry(1,.135,14,64));seat.rotation.x=Math.PI/2}
+round(-.78,.459,.31,.39,.039,.535,.019,porcelain);
+for(let x of [-.9,-.66])pipe(x,.432,.04,.024,.066,steel,'x');
+pipe(-.78,.50,-.036,.033,.47,porcelain);
+round(-.78,.875,-.051,.439,.32,.198,.042,porcelain);
+round(-.78,1.04,-.051,.449,.037,.206,.016,porcelain);
+pipe(-.78,1.064,-.046,.035,.014,steel);
+pipe(-.43,.91,-.046,.018,.29,steel,'x');pipe(-.305,.91,-.10,.026,.117,steel,'z');
+b(-.78,1.78,-.141,.60,.9,.026,ink);for(let i=0;i<7;i++)b(-.78,1.418+i*.12,-.115,.54,.11,.015,0x66797b).rotation.x=-.2;
+b(-.78,1.32,-.089,.65,.036,.15,stone);
+pipe(-1.389,.57,.42,.028,.15,steel,'x');pipe(-1.36,.725,.73,.024,.148,steel);
+hose([[-1.32,.57,.42],[-1.30,.26,.52],[-1.28,.23,.70],[-1.36,.66,.73]],.011,steel);
+round(-1.33,.811,.73,.11,.046,.046,.018,steel);
+for(let x of [-1.285,-.275])for(let z of [1.29,2.23])b(x,1.08,z,.064,2.16,.12,oakMat);
+round(-.78,.95,3.018,.33,.067,.088,.024,steel);
+for(let x of [-.90,-.66]){pipe(x,.95,3.07,.034,.106,steel,'z');pipe(x,.95,3.10,.067,.015,steel,'z');pipe(x,1.01,3.012,.023,.11,steel);pipe(x,1.07,3.012,.015,.093,steel,'x')}
+hose([[-.78,.95,3.00],[-.78,.95,2.85],[-.78,.91,2.815]],.023,steel);
+pipe(-.78,2.06,2.99,.018,.245,steel,'z');pipe(-.78,2.06,3.09,.053,.026,steel,'z');pipe(-.78,2.022,2.87,.077,.055,steel);pipe(-.78,1.99,2.87,.068,.009,ink);
+for(let a=0;a<16;a++)pipe(-.78+.054*Math.cos(a*.3927),1.982,2.87+.054*Math.sin(a*.3927),.003,.009,steel);
+for(let a=0;a<5;a++)for(let j=0;j<5;j++)b(-2.00+a*.43,.99+j*.294,5.535,.426,.29,.018,kTileMat);
+for(let a=0;a<3;a++)for(let j=0;j<4;j++)b(-1.465,.15+j*.295,1.46+a*.30,.016,.29,.295,basinTile);
+round(-1.26,.81,1.76,.46,.075,.56,.032,basinMat);round(-1.24,.75,1.76,.34,.11,.42,.08,basinMat);
+b(-1.22,.845,1.76,.31,.015,.41,0xc6cecd,oval);b(-1.22,.854,1.76,.042,.008,.042,ink,oval);
+pipe(-1.40,.90,1.59,.016,.09,steel);pipe(-1.37,.95,1.59,.012,.08,steel,'x');pipe(-1.40,.93,1.62,.009,.04,steel,'z');
+for(let [x,z] of [[.07,.95],[3.076,2.4],[6.22,4.03]]){b(x,1.02,z,.025,.13,.24,w);for(let i of [-.07,0,.07])b(x,1.02,z+i,.031,.081,.044,0xdad5c9)}
+
+hose([[-1.82,1.1,5.53],[-1.82,1.1,5.43],[-1.82,1.27,5.41],[-1.82,1.295,5.27],[-1.82,1.21,5.24]],.016,steel);
+pipe(-1.82,1.1,5.513,.052,.024,steel,'z');
+pipe(-1.82,.938,5.23,.032,.005,ink);
+round(-.82,1.15,5.52,.17,.12,.025,.008,w);for(let dx of [-.045,0,.045])round(-.82+dx,1.15,5.505,.028,.05,.012,.003,0xdad5c9);
+pipe(-1.82,1.56,5.48,.016,.11,steel,'z');pipe(-1.82,1.56,5.52,.042,.02,steel,'z');pipe(-1.82,1.53,5.43,.014,.05,steel);
+tops.push(b(-1.85,2.52,5.26,.72,.56,.56,paint));pipe(.06,2.48,5.18,.11,.04,ink,'x');
+hose([[-1.24,.69,1.76],[-1.24,.48,1.74],[-1.28,.22,1.69],[-1.36,.02,1.64]],.021,0xdedad0);
+b(-1.36,.006,1.64,.14,.004,.14,0xdad5c9);pipe(-1.36,.012,1.64,.048,.008,w);
+pipe(-1.44,.58,1.64,.024,.06,steel,'x');hose([[-1.41,.58,1.64],[-1.39,.72,1.60],[-1.40,.84,1.59]],.008,steel);
+pipe(-1.44,2.08,1.76,.045,.04,w,'x');b(-1.39,2.04,1.76,.05,.05,.05,new T.MeshBasicMaterial({color:0xfffbe6}),new T.SphereGeometry(.5,16,12));
+pipe(-1.05,1.72,3.10,.028,.018,steel,'z');pipe(-1.05,1.72,3.06,.009,.06,steel,'z');pipe(-1.05,1.75,3.035,.009,.04,steel);
+pipe(-1.42,.95,2.35,.025,.05,steel,'x');b(-1.38,.95,2.35,.045,.045,.045,steel,new T.SphereGeometry(.5,16,12));
+b(1.69,1.04,5.54,.03,.16,.02,ink);b(1.69,.90,5.54,.14,.025,.02,ink);
+round(-2.94,1.12,4.28,.028,.125,.19,.012,w);
+for(let [y,z] of [[1.14,4.25],[1.10,4.22],[1.10,4.28]])pipe(-2.92,y,z,.009,.017,ink,'x');
+round(-2.92,1.12,4.34,.02,.042,.028,.004,0xdad5c9);
+pipe(-2.87,.80,4.78,.022,.16,steel,'x');pipe(-2.94,.80,4.78,.052,.024,steel,'x');pipe(-2.80,.765,4.78,.02,.075,steel);
+b(-2.68,.006,4.72,.16,.004,.16,0xdad5c9);pipe(-2.68,.012,4.72,.054,.006,steel);for(let a=-2;a<=2;a++)b(-2.68+.014*a,.016,4.72,.006,.002,.066,ink);
+b(-2.3,1.68,3.92,1.06,1.04,.02,new T.MeshBasicMaterial({map:bed}));b(-2.3,1.155,3.95,1.14,.045,.18,stone);
+for(let x of [-2.85,-1.75])b(x,1.68,3.92,.035,1.06,.06,ink);for(let y of [1.16,2.20])b(-2.3,y,3.92,1.12,.035,.06,ink);
+for(let x of [-2.68,-2.49,-2.30,-2.11,-1.92])b(x,1.68,3.92,.012,1.02,.012,ink);
+for(let y of [1.42,1.68,1.94])b(-2.3,y,3.92,1.08,.012,.012,ink);
+const bronze=new T.MeshStandardMaterial({color:0x513c2a,metalness:.65,roughness:.39,envMap:env});
+pipe(1.575,2.57,1.81,.019,.4,bronze);pipe(1.575,2.764,1.81,.084,.065,bronze);
+pipe(1.575,2.394,1.81,.128,.078,bronze);pipe(1.575,2.346,1.81,.094,.026,bronze);
+for(let i=0;i<3;i++){let a=2*Math.PI*i/3;round(1.575+.37*Math.cos(a),2.397,1.81+.37*Math.sin(a),.5,.013,.105,.006,bronze).rotation.y=-a;b(1.575+.126*Math.cos(a),2.397,1.81+.126*Math.sin(a),.165,.016,.049,bronze).rotation.y=-a}
+round(1.575,2.767,3.78,.085,.05,1.17,.015,w);pipe(1.575,2.731,3.78,.021,1.13,new T.MeshBasicMaterial({color:0xffffff}),'z');
+for(let z of [3.22,4.34])b(1.575,2.74,z,.055,.063,.04,0xb0aaa0);
+for(let [x,z] of [[.074,.95],[3.076,2.4],[6.22,4.03]])for(let i of [-.066,0,.066])round(x,.998,z+i,.04,.056,.038,.004,0xe0dbcf);
+b(3.07,1.23,1.61,.13,2.46,.12,paint);b(3.07,2.42,.84,.13,.12,1.57,paint);
+pipe(2.42,.965,5.516,.056,.045,steel,'z');pipe(2.362,.965,5.461,.017,.158,steel,'x');
+for(let obj of S.children)if(obj.isMesh&&obj.position.y>2.25&&!walls.includes(obj)&&!tops.includes(obj))tops.push(obj);
+for(let [lx,ly,lz,li] of [[-1.3,2.3,4.7,1.4],[-.78,2.25,2.7,1.2],[-.78,2.25,.55,1.2],[-.78,2.15,1.78,1.1]]){let pl=new T.PointLight(0xfff5e4,li,4.2);pl.position.set(lx,ly,lz);S.add(pl)}
+const doors=[],doorMeshes=[],doorMat=new T.MeshStandardMaterial({color:0xeee7da,roughness:.42,envMap:env,envMapIntensity:.3});
+function makeDoor(hx,hz,len,dir,rotOpen,roomName){
+ let g=new T.Group();g.position.set(hx,0,hz);S.add(g);
+ let leaf=new T.Mesh(box,doorMat);leaf.castShadow=leaf.receiveShadow=true;
+ if(dir==='z'){leaf.scale.set(.04,2.12,len);leaf.position.set(0,1.06,-len/2)}
+ else{leaf.scale.set(len,2.12,.04);leaf.position.set(len/2,1.06,0)}
+ g.add(leaf);
+ let d={group:g,open:false,rotOpen,roomName,anim:0};
+ const addPart=(px,py,pz,sx,sy,sz,m,geo=box)=>{let o=new T.Mesh(geo,m);o.scale.set(sx,sy,sz);o.position.set(px,py,pz);o.userData.door=d;g.add(o);doorMeshes.push(o);return o};
+ leaf.userData.door=d;doorMeshes.push(leaf);
+ if(dir==='z'){
+  for(let s of [-.032,.032])addPart(s,.96,-len+.11,.025,.045,.11,steel);
+  for(let s of [-.022,.022]){addPart(s,.96,-len+.08,.01,.14,.04,steel);addPart(s,.89,-len+.08,.012,.032,.022,ink)}
+  addPart(.028,1.42,-len+.09,.018,.14,.025,steel);addPart(.034,1.42,-len+.13,.014,.02,.06,steel);
+ }else{
+  for(let s of [-.04,.04])addPart(len-.11,.96,s,.048,.048,.048,steel,new T.SphereGeometry(.5,16,12));
+  for(let s of [-.025,.025]){addPart(len-.11,.96,s,.035,.035,.02,steel);addPart(len-.11,.89,s,.024,.028,.014,ink)}
+  let ls=roomName==='Toilet'?-.028:.028;
+  addPart(len-.10,1.34,ls,.024,.12,.016,steel);addPart(len-.07,1.34,ls*1.15,.05,.018,.012,steel);
+ }
+ doors.push(d);return d;
+}
+makeDoor(3.15,4.56,.88,'z',-Math.PI/2,'Bedroom');
+makeDoor(-1.26,2.23,.96,'x',-Math.PI/2,'Washroom');
+makeDoor(-1.26,1.29,.96,'x',Math.PI/2,'Toilet');
+function toggleDoor(d,force){
+ let next=force!==undefined?force:!d.open;if(next===d.open&&force!==undefined)return;
+ d.open=next;cancelAnimationFrame(d.anim);
+ let from=d.group.rotation.y,to=d.open?d.rotOpen:0,start=performance.now();
+ function step(now){let t=clamp((now-start)/320,0,1),u=t*t*(3-2*t);d.group.rotation.y=from+(to-from)*u;draw();if(t<1)d.anim=requestAnimationFrame(step)}
+ d.anim=requestAnimationFrame(step);
+}
+barriers.push([-1.125,5.24,2.15,.64],[-2.60,5.26,.84,.68],[-1.33,1.82,.53,.59],[-.78,.23,.46,.81]);
+const views={Layout:null,Hall:[1.58,5.3,0],Kitchen:[.55,4.45,-1.65],Basin:[.68,1.78,-1.57],Washroom:[-.78,1.66,Math.PI],Toilet:[-.78,2.03,0],Utility:[-1.45,4.45,-1.57],Bedroom:[3.47,4.9,.37]};
+for(let [name,x,z] of [['Kitchen',-1.15,4.55],['Utility',-2.6,4.72],['Washroom',-.78,2.77],['Basin',-.6,1.82],['Toilet',-.78,.39],['Bedroom',4.72,3.84],['Hall',1.58,1.82],['Entry',2.11,5.78]]){
+let c=document.createElement('canvas');c.width=512;c.height=116;let g=c.getContext('2d');g.fillStyle='#163e35';g.beginPath();g.roundRect(2,2,508,112,54);g.fill();g.fillStyle='white';g.font='500 55px Arial';g.textAlign='center';g.fillText(name,256,78);let map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;let tag=new T.Sprite(new T.SpriteMaterial({map,depthTest:false}));tag.renderOrder=100;tag.position.set(x,1.08,z);tag.scale.set(1.44,.326,1);tag.name=name==='Entry'?'Hall':name;S.add(tag);tags.push(tag)}
+const $=id=>document.getElementById(id),photo=$('photo'),buttons=[],clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),ray=new T.Raycaster(),cursor=new T.Vector2();
+let pos=[1.46,5.3],target=[1.25,2.9],angle=0,pitch=-.31,zoom=1,layout=false,anim,active;
+const ring=new T.Mesh(new T.RingGeometry(.105,.15,48),new T.MeshBasicMaterial({color:0x167663,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.visible=false;S.add(ring);
+function draw(){if(layout){let r=Math.max(12.8,12.1/C.aspect)*zoom;C.position.set(target[0]+r*Math.cos(pitch)*Math.sin(angle),r*Math.sin(pitch),target[1]+r*Math.cos(pitch)*Math.cos(angle));C.lookAt(target[0],.48,target[1]);C.fov=43}else{let [x,z]=pos;C.position.set(x,1.43,z);C.lookAt(x+Math.sin(angle),1.43+pitch,z-Math.cos(angle));C.fov=Math.min(103,(C.aspect<1?83:65)*zoom)}C.updateProjectionMatrix();R.render(S,C)}
+const pics={Hall:'Living-AI.png',Kitchen:'Kitchen-AI.png',Basin:'room18.jpg',Washroom:'room2.jpg',Toilet:'room0.jpg',Bedroom:'room10.jpg'};
+function mark(k){active=k;buttons.forEach(el=>el.setAttribute('aria-pressed',el.textContent===k));$('swap').hidden=layout;photo.hidden=true;$('swap').textContent='Photo view';document.querySelector('footer span').textContent=layout?'Drag to orbit & tilt · Right-drag to pan · Scroll to zoom · Tap room to enter':'Tap floor to walk · Drag to turn · Pinch to zoom';}
+$('swap').onclick=()=>{photo.hidden=!photo.hidden;$('swap').textContent=photo.hidden?'Photo view':'3D view'};
+function select(k){cancelAnimationFrame(anim);layout=k==='Layout';if(!layout){let [x,z,a]=views[k];pos=[x,z];angle=a;pitch=k==='Toilet'?-.44:k==='Washroom'?-.346:-.13;for(let d of doors)if(d.roomName===k)toggleDoor(d,true)}else{target=[1.4,2.6];angle=-.45;pitch=.68}zoom=layout?.82:1;ring.visible=false;walls.forEach(m=>{m.scale.y=layout?1.85:2.8;m.position.y=m.scale.y/2});doors.forEach(d=>d.group.scale.y=layout?1.85/2.12:1);tops.forEach(m=>m.visible=!layout);tags.forEach(m=>m.visible=layout);mark(k);draw()}
+const gates=[[1.42,4.36],[1.38,1.81],[.25,4.42],[-.29,4.42],[2.82,4.1],[3.55,4.1],[.31,1.81],[-.72,1.81],[-.72,.81],[-.72,2.69]];
+function segment(a,b){for(let i=1;i<=66;i++)if(!safe(a[0]+(b[0]-a[0])*i/66,a[1]+(b[1]-a[1])*i/66))return false;return true}
+function route(dest){
+const nodes=[pos,...gates,dest],cost=nodes.map(()=>Infinity),prev=[],used=new Set();cost[0]=0;
+for(let t=0;t<nodes.length;t++){let u=-1;for(let j=0;j<nodes.length;j++)if(!used.has(j)&&(u<0||cost[j]<cost[u]))u=j;
+if(u<0||!isFinite(cost[u]))break;used.add(u);
+nodes.forEach((v,j)=>{let d=cost[u]+Math.hypot(nodes[u][0]-v[0],nodes[u][1]-v[1]);if(d<cost[j]&&segment(nodes[u],v)){cost[j]=d;prev[j]=u}})}
+let i=nodes.length-1,res=[];if(!isFinite(cost[i]))return [];while(i){res.unshift(nodes[i]);i=prev[i]}return res
+}
+function travel(k){
+if(layout||k==='Layout'||!active)return select(k);
+for(let d of doors)if(d.roomName===k)toggleDoor(d,true);
+cancelAnimationFrame(anim);let [x,z,a]=views[k],path=route([x,z]);if(!path.length)return;
+let begin=performance.now(),old=angle,tilt=pitch,heading=Math.atan2(Math.sin(a-old),Math.cos(a-old)),endPitch=k==='Toilet'?-.45:k==='Washroom'?-.34:-.14;
+let p=[pos,...path],lens=[0];for(let i=1;i<p.length;i++)lens.push(lens.at(-1)+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));
+let total=lens.at(-1),duration=clamp(570+total*325,640,2750);mark(k);ring.visible=false;
+function step(now){let t=clamp((now-begin)/duration,0,1),u=t*t*(3-2*t),d=u*total,i=1;while(i<lens.length-1&&lens[i]<d)i++;let f=(d-lens[i-1])/Math.max(.00001,lens[i]-lens[i-1]);pos=p[i].map((v,j)=>p[i-1][j]+(v-p[i-1][j])*f);angle=old+heading*u;pitch=tilt+(endPitch-tilt)*u;draw();if(t<1)anim=requestAnimationFrame(step)}
+anim=requestAnimationFrame(step)}
+
+for(let k of Object.keys(views)){let m=document.createElement('button');m.textContent=k;m.onclick=()=>travel(k);document.querySelector('nav').append(m);buttons.push(m)}
+function safe(x,z){return !(x<-.18&&z<-.015)&& rooms.some(([a,c,d,e])=>x>=a&&x<=a+d&&z>=c&&z<=c+e)&&x> -2.83&&x<6.13&&z>-.57&&z<5.43&&!(x>3.15&&z<2.36)&&!barriers.some(([i,j,u,v])=>Math.abs(x-i)<u/2+.105&&Math.abs(z-j)<v/2+.105)}
+function walk(x,z){cancelAnimationFrame(anim);let [u,v]=pos,dx=x-u,dz=z-v,len=Math.hypot(dx,dz);if(len<.04)return;let t=0;for(let i=1;i<=160;i++){if(!safe(u+dx*i/160,v+dz*i/160))break;t=i/160}
+if(t<.01)return;ring.visible=true;ring.position.set(u+dx*t,.025,v+dz*t);
+let start=performance.now(),ms=clamp(len*t*360,260,1050);
+function tick(now){let f=clamp((now-start)/ms,0,1),q=t*f*f*(3-2*f);pos=[u+dx*q,v+dz*q];if(f===1){ring.visible=false;let [a,b]=pos;mark(a< -1.8&&b>3.92?'Utility':a>3.15?'Bedroom':a>=0?'Hall':b>3.92?'Kitchen':b>2.23?'Washroom':b<1.29?'Toilet':'Basin')}else anim=requestAnimationFrame(tick);draw()}anim=requestAnimationFrame(tick)}
+function aim(e){cursor.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);ray.setFromCamera(cursor,C);if(layout){let hit=ray.intersectObjects(tags)[0];if(hit)return select(hit.object.name)}let dhit=ray.intersectObjects(doorMeshes)[0];if(dhit){toggleDoor(dhit.object.userData.door);return}if(layout){let fhit=ray.intersectObjects(floors)[0];if(fhit){let a=fhit.point.x,d=fhit.point.z;if(safe(a,d)){select('Hall');pos=[a,d];mark(a< -1.8&&d>3.92?'Utility':a>3.15?'Bedroom':a>=0?'Hall':d>3.92?'Kitchen':d>2.23?'Washroom':d<1.29?'Toilet':'Basin');draw()}}return}let hit=ray.intersectObjects(floors)[0];if(hit){let a=hit.point.x,d=hit.point.z;if(safe(a,d)&&!segment(pos,[a,d])){let k=a>3.15?'Bedroom':a>=0?'Hall':d>3.92?'Kitchen':d>2.23?'Washroom':d<1.29?'Toilet':'Basin';if(k!==active)return travel(k)}walk(a,d)}else walk(pos[0]+ray.ray.direction.x*1.1,pos[1]+ray.ray.direction.z*1.1)}
+let pts=new Map(),origin,moved,panning=false;const dist=()=>{let [a,b]=pts.values();return Math.hypot(a.x-b.x,a.y-b.y)};
+E.oncontextmenu=e=>e.preventDefault();
+E.onpointerdown=e=>{cancelAnimationFrame(anim);ring.visible=false;E.setPointerCapture(e.pointerId);origin=e;moved=pts.size>0;panning=layout&&(e.button===2||e.button===1||e.shiftKey);pts.set(e.pointerId,e)};
+E.onpointermove=e=>{let p=pts.get(e.pointerId);if(!p)return;let d=pts.size===2?dist():0;pts.set(e.pointerId,e);if(Math.hypot(origin.x-e.x,origin.y-e.y)>4)moved=true;if(d){zoom=clamp(zoom*d/dist(),layout?.22:.52,layout?1.45:1.32)}else if(moved){let dx=e.x-p.x,dy=e.y-p.y;if(panning&&layout){let s=.009*zoom,ca=Math.cos(angle),sa=Math.sin(angle);target=[clamp(target[0]-(dx*ca+dy*sa)*s,-3.2,6.5),clamp(target[1]-(-dx*sa+dy*ca)*s,-.95,5.8)]}else{angle-=dx*.005;pitch=clamp(pitch+dy*.005,layout?.15:-1.55,layout?1.54:1)}}draw()};
+E.onpointerup=e=>{if(!moved&&!panning)aim(e);pts.delete(e.pointerId);if(!pts.size)panning=false};E.onpointercancel=e=>{pts.delete(e.pointerId);if(!pts.size)panning=false};
+E.onwheel=e=>{e.preventDefault();zoom=clamp(zoom+e.deltaY*.001,layout?.22:.52,layout?1.45:1.32);draw()};
+$('forward').onclick=()=>{if(layout)select('Hall');else walk(pos[0]+Math.sin(angle)*1.12,pos[1]-Math.cos(angle)*1.12)};
+window.onresize=()=>{C.aspect=innerWidth/innerHeight;R.setSize(innerWidth,innerHeight);draw()};select('Hall');window.onresize();
