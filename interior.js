@@ -74,7 +74,7 @@ const oval=new T.SphereGeometry(.55,32,18);
 const basinMat=new T.MeshStandardMaterial({color:0xf7f7f4,roughness:.14,metalness:.04,envMap:env,envMapIntensity:.45});
 const basinTile=new T.MeshStandardMaterial({map:photoTex('btile.jpg',0,0,1,1),roughness:.16,envMap:env,envMapIntensity:.5});
 
-const porcelain=new T.MeshStandardMaterial({color:0xf8f9f6,roughness:.21}),steel=new T.MeshStandardMaterial({color:0x92999b,metalness:.48,roughness:.26});
+const porcelain=new T.MeshStandardMaterial({color:0xfafaf8,roughness:.09}),steel=new T.MeshStandardMaterial({color:0x92999b,metalness:.48,roughness:.26});
 function pipe(x,y,z,r,h,m,dir='y'){let o=b(x,y,z,r,h,r,m,new T.CylinderGeometry(1,1,1,28));if(dir==='x')o.rotation.z=Math.PI/2;if(dir==='z')o.rotation.x=Math.PI/2;return o}
 for(let [lo,hi] of [[-.16,1.245],[2.275,3.12]]){
  for(let i=0;i<3;i++)for(let j=0;j<8;j++){
@@ -85,21 +85,22 @@ for(let [lo,hi] of [[-.16,1.245],[2.275,3.12]]){
  for(let i=0;i<5;i++)for(let j=0;j<4;j++)b(-1.32+i*.28,.005,lo+(j+.5)*(hi-lo)/4,.278,.009,(hi-lo)/4-.003,bathFloorMat);
  pipe(-1.22,.016,lo+.32,.054,.006,steel);for(let a=-2;a<=2;a++)b(-1.22+.014*a,.02,lo+.32,.006,.002,.066,ink);
 }
-steel.envMap=env;steel.envMapIntensity=1.65;steel.metalness=.93;steel.roughness=.19;
-porcelain.envMap=env;porcelain.envMapIntensity=.35;
+steel.envMap=env;steel.envMapIntensity=1.65;steel.metalness=.93;steel.roughness=.15;
+porcelain.envMap=env;porcelain.envMapIntensity=.65;
 function round(x,y,z,a,h,d,r,m){return b(x,y,z,1,1,1,m,new RoundedBoxGeometry(a,h,d,3,r))}
 function hose(coords,r,m){let curve=new T.CatmullRomCurve3(coords.map(t=>new T.Vector3(...t)));return b(0,0,0,1,1,1,m,new T.TubeGeometry(curve,42,r,12,false))}
 const profile=[[.15,0],[.155,.035],[.114,.15],[.119,.21],[.167,.256],[.196,.33],[.193,.37],[.176,.386],[.143,.38],[.127,.31],[.065,.26],[0,.25]].map(([r,h])=>new T.Vector2(r,h));
 b(-.78,.012,.305,1,1,1.32,porcelain,new T.LatheGeometry(profile,64));
 
 round(-.78,.29,.09,.31,.19,.26,.04,porcelain);
-for(let [y,m] of [[.41,0xb5b6ae],[.422,porcelain]]){let seat=b(-.78,y,.31,.169,.233,.17,m,new T.TorusGeometry(1,.135,14,64));seat.rotation.x=Math.PI/2}
-round(-.78,.459,.31,.39,.039,.535,.019,porcelain);
-for(let x of [-.9,-.66])pipe(x,.432,.04,.024,.066,steel,'x');
+for(let [y,m] of [[.405,0xd2d3cc],[.422,porcelain]]){let seat=b(-.78,y,.31,.175,.245,.175,m,new T.TorusGeometry(1,.14,16,64));seat.rotation.x=Math.PI/2}
+round(-.78,.459,.31,.395,.034,.54,.017,porcelain);round(-.78,.476,.31,.33,.012,.45,.006,0xf4f5f0);
+for(let x of [-.90,-.66]){pipe(x,.432,.04,.024,.066,steel,'x');round(x,.445,.045,.032,.014,.032,.004,steel)}
 pipe(-.78,.50,-.036,.033,.47,porcelain);
 round(-.78,.875,-.051,.439,.32,.198,.042,porcelain);
 round(-.78,1.04,-.051,.449,.037,.206,.016,porcelain);
-pipe(-.78,1.064,-.046,.035,.014,steel);
+pipe(-.78,1.064,-.046,.042,.012,steel);for(let dx of [-.011,.011])b(-.78+dx,1.071,-.046,.016,.006,.024,0xd0d4d6);
+pipe(-.95,.68,-.04,.018,.045,steel,'z');hose([[-.95,.68,-.01],[-.93,.74,-.03],[-.90,.78,-.05]],.007,steel);
 pipe(-.43,.91,-.046,.018,.29,steel,'x');pipe(-.305,.91,-.10,.026,.117,steel,'z');
 b(-.78,1.78,-.141,.60,.9,.026,ink);for(let i=0;i<7;i++)b(-.78,1.418+i*.12,-.115,.54,.11,.015,0x66797b).rotation.x=-.2;
 b(-.78,1.32,-.089,.65,.036,.15,stone);
@@ -114,9 +115,11 @@ pipe(-.78,2.06,2.99,.018,.245,steel,'z');pipe(-.78,2.06,3.09,.053,.026,steel,'z'
 for(let a=0;a<16;a++)pipe(-.78+.054*Math.cos(a*.3927),1.982,2.87+.054*Math.sin(a*.3927),.003,.009,steel);
 for(let a=0;a<5;a++)for(let j=0;j<5;j++)b(-2.00+a*.43,.99+j*.294,5.535,.426,.29,.018,kTileMat);
 for(let a=0;a<3;a++)for(let j=0;j<4;j++)b(-1.465,.15+j*.295,1.46+a*.30,.016,.29,.295,basinTile);
-round(-1.26,.81,1.76,.46,.075,.56,.032,basinMat);round(-1.24,.75,1.76,.34,.11,.42,.08,basinMat);
-b(-1.22,.845,1.76,.31,.015,.41,0xc6cecd,oval);b(-1.22,.854,1.76,.042,.008,.042,ink,oval);
-pipe(-1.40,.90,1.59,.016,.09,steel);pipe(-1.37,.95,1.59,.012,.08,steel,'x');pipe(-1.40,.93,1.62,.009,.04,steel,'z');
+round(-1.26,.81,1.76,.46,.075,.56,.032,basinMat);round(-1.45,.865,1.76,.065,.045,.54,.018,basinMat);round(-1.24,.745,1.76,.35,.12,.43,.085,basinMat);
+b(-1.22,.845,1.76,.31,.015,.41,0xc6cecd,oval);pipe(-1.22,.846,1.76,.028,.006,steel);for(let a of [0,1])b(-1.22,.850,1.76,.036,.002,.005,ink).rotation.y=a*Math.PI/2;
+pipe(-1.40,.852,1.59,.024,.008,steel);pipe(-1.40,.895,1.59,.014,.085,steel);
+hose([[-1.40,.92,1.59],[-1.36,.96,1.59],[-1.31,.97,1.59],[-1.28,.94,1.59]],.011,steel);
+pipe(-1.28,.935,1.59,.013,.014,steel);round(-1.39,.952,1.59,.042,.01,.018,.004,steel);round(-1.408,.946,1.59,.008,.006,.008,.002,0x2563eb);
 for(let [x,z] of [[.07,.95],[3.076,2.4],[6.87,4.03]]){b(x,1.02,z,.025,.13,.24,w);for(let i of [-.07,0,.07])b(x,1.02,z+i,.031,.081,.044,0xdad5c9)}
 
 hose([[-1.82,1.1,5.53],[-1.82,1.1,5.43],[-1.82,1.27,5.41],[-1.82,1.295,5.27],[-1.82,1.21,5.24]],.016,steel);
@@ -236,7 +239,7 @@ function showRoomPhoto(k){
 }
 const ring=new T.Mesh(new T.RingGeometry(.105,.15,48),new T.MeshBasicMaterial({color:0x167663,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.visible=false;S.add(ring);
 function draw(){if(layout){let r=Math.max(12.8,12.1/C.aspect)*zoom;C.position.set(target[0]+r*Math.cos(pitch)*Math.sin(angle),r*Math.sin(pitch),target[1]+r*Math.cos(pitch)*Math.cos(angle));C.lookAt(target[0],.48,target[1]);C.fov=43;$('compass').style.transform=`rotate(${(90+angle*180/Math.PI).toFixed(1)}deg)`}else{let [x,z]=pos;C.position.set(x,1.43,z);C.lookAt(x+Math.sin(angle),1.43+pitch,z-Math.cos(angle));C.fov=Math.min(103,(C.aspect<1?83:65)*zoom)}C.updateProjectionMatrix();R.render(S,C)}
-function mark(k){active=k;buttons.forEach(el=>el.setAttribute('aria-pressed',el.textContent===k));$('swap').hidden=layout;$('compass').hidden=!layout;stage360.hidden=layout||!photoMode;$('swap').textContent=photoMode?'3D model':'Real photo';document.querySelector('footer span').textContent=layout?'Drag to orbit & tilt · Right-drag to pan · Scroll to zoom · Tap room to enter':photoMode?'Drag to look around · Scroll to zoom · Tap hotspots to move':'Tap floor to walk · Drag to turn · Pinch to zoom';}
+function mark(k){active=k;buttons.forEach(el=>el.setAttribute('aria-pressed',el.textContent===k));$('swap').hidden=true;$('compass').hidden=!layout;stage360.hidden=true;document.querySelector('footer span').textContent=layout?'Drag to orbit & tilt · Right-drag to pan · Scroll to zoom · Tap room to enter':'Tap floor to walk · Drag to turn · Pinch to zoom';}
 $('compass').onclick=()=>{if(layout){angle=0;pitch=.68;target=[1.4,2.6];zoom=.82;draw()}};
 $('swap').onclick=()=>{photoMode=!photoMode;mark(active);if(photoMode)showRoomPhoto(active);else draw()};
 function select(k){cancelAnimationFrame(anim);layout=k==='Layout';if(!layout){let [x,z,a]=views[k];pos=[x,z];angle=a;pitch=k==='Toilet'?-.44:k==='Washroom'?-.346:-.13;for(let d of doors)if(d.roomName===k)toggleDoor(d,true);if(photoMode)showRoomPhoto(k)}else{target=[1.4,2.6];angle=-.45;pitch=.68}zoom=layout?.82:1;ring.visible=false;walls.forEach(m=>{m.scale.y=layout?1.85:2.8;m.position.y=m.scale.y/2});doors.forEach(d=>d.group.scale.y=layout?1.85/2.12:1);tops.forEach(m=>m.visible=!layout);tags.forEach(m=>m.visible=layout);mark(k);draw()}
