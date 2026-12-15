@@ -201,15 +201,43 @@ barriers.push([-1.125,5.24,2.15,.64],[-2.60,5.26,.84,.68],[-1.33,1.82,.53,.59],[
 const views={Layout:null,Hall:[1.58,5.3,0],Kitchen:[.55,4.45,-1.65],Basin:[.68,1.78,-1.57],Washroom:[-.78,1.66,Math.PI],Toilet:[-.78,2.03,0],Utility:[-1.45,4.45,-1.57],Bedroom:[4.25,4.95,.28]};
 for(let [name,x,z] of [['Kitchen',-1.15,4.55],['Utility',-2.6,4.72],['Washroom',-.78,2.77],['Basin',-.6,1.82],['Toilet',-.78,.39],['Bedroom',5.05,3.60],['Hall',1.58,1.82],['Entry',2.11,5.78]]){
 let c=document.createElement('canvas');c.width=512;c.height=116;let g=c.getContext('2d');g.fillStyle='#163e35';g.beginPath();g.roundRect(2,2,508,112,54);g.fill();g.fillStyle='white';g.font='500 55px Arial';g.textAlign='center';g.fillText(name,256,78);let map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;let tag=new T.Sprite(new T.SpriteMaterial({map,depthTest:false}));tag.renderOrder=100;tag.position.set(x,1.08,z);tag.scale.set(1.44,.326,1);tag.name=name==='Entry'?'Hall':name;S.add(tag);tags.push(tag)}
-const $=id=>document.getElementById(id),photo=$('photo'),buttons=[],clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),ray=new T.Raycaster(),cursor=new T.Vector2();
-let pos=[1.46,5.3],target=[1.25,2.9],angle=0,pitch=-.31,zoom=1,layout=false,anim,active;
+const $=id=>document.getElementById(id),photo=$('photo'),stage360=$('stage360'),viewWrap=$('viewWrap'),hotspots=$('hotspots'),buttons=[],clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),ray=new T.Raycaster(),cursor=new T.Vector2();
+let pos=[1.46,5.3],target=[1.25,2.9],angle=0,pitch=-.31,zoom=1,layout=false,anim,active,photoMode=true,px=50,py=50,pzoom=1;
+const roomPhotos={
+ Hall:{src:'panorama.png',x:50,y:50,z:1,fit:'cover',hs:[{l:'Kitchen →',x:22,y:58,to:'Kitchen'},{l:'Basin & Bath →',x:38,y:64,to:'Basin'},{l:'Bedroom →',x:78,y:60,to:'Bedroom'},{l:'3D Layout',x:50,y:84,to:'Layout'}]},
+ Kitchen:{src:'Kitchen-AI.png',x:50,y:52,z:1,fit:'contain',hs:[{l:'Utility Corner →',x:68,y:64,to:'Utility'},{l:'← Hall',x:22,y:82,to:'Hall'}]},
+ Utility:{src:'Kitchen-AI.png',x:68,y:56,z:1.55,fit:'cover',hs:[{l:'← Kitchen Counter',x:28,y:76,to:'Kitchen'},{l:'← Hall',x:50,y:86,to:'Hall'}]},
+ Basin:{src:'room18.jpg',x:50,y:50,z:1,fit:'contain',hs:[{l:'← Toilet',x:24,y:56,to:'Toilet'},{l:'Washroom →',x:76,y:56,to:'Washroom'},{l:'↓ Hall',x:50,y:86,to:'Hall'}]},
+ Washroom:{src:'room2.jpg',x:50,y:50,z:1,fit:'contain',hs:[{l:'← Back to Basin',x:28,y:82,to:'Basin'}]},
+ Toilet:{src:'room0.jpg',x:50,y:50,z:1,fit:'contain',hs:[{l:'← Back to Basin',x:28,y:82,to:'Basin'}]},
+ Bedroom:{src:'room10.jpg',x:50,y:50,z:1,fit:'contain',hs:[{l:'← Back to Hall',x:24,y:82,to:'Hall'},{l:'3D Layout',x:76,y:82,to:'Layout'}]}
+};
+function renderPhoto(){
+ viewWrap.style.transform=`scale(${pzoom.toFixed(2)})`;
+ photo.style.objectPosition=`${px.toFixed(1)}% ${py.toFixed(1)}%`;
+}
+function showRoomPhoto(k){
+ let cfg=roomPhotos[k]||roomPhotos.Hall;
+ viewWrap.style.opacity='0';
+ setTimeout(()=>{
+  photo.src=cfg.src;photo.style.objectFit=cfg.fit;
+  px=cfg.x;py=cfg.y;pzoom=cfg.z;renderPhoto();
+  hotspots.replaceChildren();
+  cfg.hs.forEach(h=>{
+   let btn=document.createElement('button');btn.className='hs';btn.textContent=h.l;
+   btn.style.left=h.x+'%';btn.style.top=h.y+'%';
+   btn.onclick=e=>{e.stopPropagation();select(h.to)};
+   hotspots.append(btn);
+  });
+  viewWrap.style.opacity='1';
+ },140);
+}
 const ring=new T.Mesh(new T.RingGeometry(.105,.15,48),new T.MeshBasicMaterial({color:0x167663,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.visible=false;S.add(ring);
 function draw(){if(layout){let r=Math.max(12.8,12.1/C.aspect)*zoom;C.position.set(target[0]+r*Math.cos(pitch)*Math.sin(angle),r*Math.sin(pitch),target[1]+r*Math.cos(pitch)*Math.cos(angle));C.lookAt(target[0],.48,target[1]);C.fov=43;$('compass').style.transform=`rotate(${(90+angle*180/Math.PI).toFixed(1)}deg)`}else{let [x,z]=pos;C.position.set(x,1.43,z);C.lookAt(x+Math.sin(angle),1.43+pitch,z-Math.cos(angle));C.fov=Math.min(103,(C.aspect<1?83:65)*zoom)}C.updateProjectionMatrix();R.render(S,C)}
-const pics={Hall:'Living-AI.png',Kitchen:'Kitchen-AI.png',Basin:'room18.jpg',Washroom:'room2.jpg',Toilet:'room0.jpg',Bedroom:'room10.jpg'};
-function mark(k){active=k;buttons.forEach(el=>el.setAttribute('aria-pressed',el.textContent===k));$('swap').hidden=layout;$('compass').hidden=!layout;photo.hidden=true;$('swap').textContent='Photo view';document.querySelector('footer span').textContent=layout?'Drag to orbit & tilt · Right-drag to pan · Scroll to zoom · Tap room to enter':'Tap floor to walk · Drag to turn · Pinch to zoom';}
+function mark(k){active=k;buttons.forEach(el=>el.setAttribute('aria-pressed',el.textContent===k));$('swap').hidden=layout;$('compass').hidden=!layout;stage360.hidden=layout||!photoMode;$('swap').textContent=photoMode?'3D model':'Real photo';document.querySelector('footer span').textContent=layout?'Drag to orbit & tilt · Right-drag to pan · Scroll to zoom · Tap room to enter':photoMode?'Drag to look around · Scroll to zoom · Tap hotspots to move':'Tap floor to walk · Drag to turn · Pinch to zoom';}
 $('compass').onclick=()=>{if(layout){angle=0;pitch=.68;target=[1.4,2.6];zoom=.82;draw()}};
-$('swap').onclick=()=>{photo.hidden=!photo.hidden;$('swap').textContent=photo.hidden?'Photo view':'3D view'};
-function select(k){cancelAnimationFrame(anim);layout=k==='Layout';if(!layout){let [x,z,a]=views[k];pos=[x,z];angle=a;pitch=k==='Toilet'?-.44:k==='Washroom'?-.346:-.13;for(let d of doors)if(d.roomName===k)toggleDoor(d,true)}else{target=[1.4,2.6];angle=-.45;pitch=.68}zoom=layout?.82:1;ring.visible=false;walls.forEach(m=>{m.scale.y=layout?1.85:2.8;m.position.y=m.scale.y/2});doors.forEach(d=>d.group.scale.y=layout?1.85/2.12:1);tops.forEach(m=>m.visible=!layout);tags.forEach(m=>m.visible=layout);mark(k);draw()}
+$('swap').onclick=()=>{photoMode=!photoMode;mark(active);if(photoMode)showRoomPhoto(active);else draw()};
+function select(k){cancelAnimationFrame(anim);layout=k==='Layout';if(!layout){let [x,z,a]=views[k];pos=[x,z];angle=a;pitch=k==='Toilet'?-.44:k==='Washroom'?-.346:-.13;for(let d of doors)if(d.roomName===k)toggleDoor(d,true);if(photoMode)showRoomPhoto(k)}else{target=[1.4,2.6];angle=-.45;pitch=.68}zoom=layout?.82:1;ring.visible=false;walls.forEach(m=>{m.scale.y=layout?1.85:2.8;m.position.y=m.scale.y/2});doors.forEach(d=>d.group.scale.y=layout?1.85/2.12:1);tops.forEach(m=>m.visible=!layout);tags.forEach(m=>m.visible=layout);mark(k);draw()}
 const gates=[[1.42,4.36],[1.38,1.81],[.25,4.42],[-.29,4.42],[2.82,4.1],[3.55,4.1],[.31,1.81],[-.72,1.81],[-.72,.81],[-.72,2.69]];
 function segment(a,b){for(let i=1;i<=66;i++)if(!safe(a[0]+(b[0]-a[0])*i/66,a[1]+(b[1]-a[1])*i/66))return false;return true}
 function route(dest){
@@ -220,7 +248,7 @@ nodes.forEach((v,j)=>{let d=cost[u]+Math.hypot(nodes[u][0]-v[0],nodes[u][1]-v[1]
 let i=nodes.length-1,res=[];if(!isFinite(cost[i]))return [];while(i){res.unshift(nodes[i]);i=prev[i]}return res
 }
 function travel(k){
-if(layout||k==='Layout'||!active)return select(k);
+if(layout||k==='Layout'||!active||photoMode)return select(k);
 for(let d of doors)if(d.roomName===k)toggleDoor(d,true);
 cancelAnimationFrame(anim);let [x,z,a]=views[k],path=route([x,z]);if(!path.length)return;
 let begin=performance.now(),old=angle,tilt=pitch,heading=Math.atan2(Math.sin(a-old),Math.cos(a-old)),endPitch=k==='Toilet'?-.45:k==='Washroom'?-.34:-.14;
@@ -243,5 +271,10 @@ E.onpointermove=e=>{let p=pts.get(e.pointerId);if(!p)return;let d=pts.size===2?d
 E.onpointerup=e=>{if(!moved&&!panning)aim(e);pts.delete(e.pointerId);if(!pts.size)panning=false};E.onpointercancel=e=>{pts.delete(e.pointerId);if(!pts.size)panning=false};
 E.onwheel=e=>{e.preventDefault();zoom=clamp(zoom+e.deltaY*.001,layout?.22:.52,layout?1.45:1.32);draw()};
 $('forward').onclick=()=>{if(layout)select('Hall');else walk(pos[0]+Math.sin(angle)*1.12,pos[1]-Math.cos(angle)*1.12)};
+let pDrag=null;
+stage360.onpointerdown=e=>{if(e.target.closest('.hs'))return;stage360.setPointerCapture(e.pointerId);pDrag={x:e.clientX,y:e.clientY}};
+stage360.onpointermove=e=>{if(!pDrag)return;px=clamp(px-(e.clientX-pDrag.x)*.16,0,100);py=clamp(py-(e.clientY-pDrag.y)*.16,0,100);pDrag={x:e.clientX,y:e.clientY};renderPhoto()};
+stage360.onpointerup=()=>{pDrag=null};stage360.onpointercancel=()=>{pDrag=null};
+stage360.onwheel=e=>{e.preventDefault();pzoom=clamp(pzoom-e.deltaY*.001,1,2.4);renderPhoto()};
 window.onresize=()=>{C.aspect=innerWidth/innerHeight;R.setSize(innerWidth,innerHeight);draw()};select('Hall');window.onresize();
-(function spinLoop(){requestAnimationFrame(spinLoop);if(!layout){fans.forEach(f=>f.rotation.y+=.035);R.render(S,C)}})();
+(function spinLoop(){requestAnimationFrame(spinLoop);if(!layout&&!photoMode){fans.forEach(f=>f.rotation.y+=.035);R.render(S,C)}})();
