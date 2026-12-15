@@ -7,13 +7,17 @@ const pm=new T.PMREMGenerator(R),env=pm.fromScene(new RoomEnvironment(R),.04).te
 const sun=new T.DirectionalLight(0xfff3e4,1.15);sun.position.set(-3,9,4);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9});sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.013;S.add(sun,new T.HemisphereLight(0xfffcff,0xffe2bc,1.25));
 const box=new T.BoxGeometry(),mats={},walls=[],floors=[],tops=[],tags=[],barriers=[],ink=0x2e3030,w=0xfffdf3,oak=0xb79f80;
 function grain(color,n,r){let data=new Uint8Array(256*256*4);for(let i=0;i<data.length;i+=4){data[i]=data[i+1]=data[i+2]=255-n*Math.random();data[i+3]=255}let map=new T.DataTexture(data,256,256);map.magFilter=T.LinearFilter;map.needsUpdate=true;return new T.MeshStandardMaterial({color,map,roughness:r})}
-const stone=grain(0xb9afa3,210,.15),paint=grain(0xfff6e6,11,.85),tile=grain(0xebe2d3,14,.14);
-stone.envMap=env;stone.envMapIntensity=.65;paint.envMap=env;paint.envMapIntensity=.22;tile.envMap=env;tile.envMapIntensity=.62;
-const wallTileMat=new T.MeshStandardMaterial({color:0xebe6dd,roughness:.16,envMap:env,envMapIntensity:.55});
-const kTileMat=new T.MeshStandardMaterial({color:0xf5f2e9,roughness:.14,envMap:env,envMapIntensity:.6});
-const bathFloorMat=new T.MeshStandardMaterial({color:0xbebbb3,roughness:.26,envMap:env,envMapIntensity:.38});
-const kadappaMat=new T.MeshStandardMaterial({color:0x474642,roughness:.32,envMap:env,envMapIntensity:.4});
+const loader=new T.TextureLoader();
+function photoTex(src,ox,oy,rx,ry){let t=loader.load(src,()=>draw());t.colorSpace=T.SRGBColorSpace;t.offset.set(ox,oy);t.repeat.set(rx,ry);t.anisotropy=4;return t}
+const stone=new T.MeshStandardMaterial({map:photoTex('granite.jpg',0,0,1,1),roughness:.14,envMap:env,envMapIntensity:.7});
+const paint=grain(0xfff6e6,11,.85),tile=grain(0xebe2d3,14,.14);
+paint.envMap=env;paint.envMapIntensity=.22;tile.envMap=env;tile.envMapIntensity=.62;
+const wallTileMat=new T.MeshStandardMaterial({map:photoTex('room2.jpg',.48,.48,.22,.22),roughness:.14,envMap:env,envMapIntensity:.6});
+const kTileMat=new T.MeshStandardMaterial({map:photoTex('ktile.jpg',0,0,1,1),roughness:.12,envMap:env,envMapIntensity:.65});
+const bathFloorMat=new T.MeshStandardMaterial({map:photoTex('bfloor.jpg',0,0,1,1),roughness:.24,envMap:env,envMapIntensity:.42});
+const kadappaMat=new T.MeshStandardMaterial({color:0x363634,roughness:.28,envMap:env,envMapIntensity:.45});
 const oakMat=new T.MeshStandardMaterial({color:oak,roughness:.45,envMap:env,envMapIntensity:.3});
+const kitViewTex=photoTex('view7.jpg',0,0,1,1);
 function b(x,y,z,a,h,d,m,g=box){let obj=new T.Mesh(g,m.isMaterial?m:(mats[m]??=new T.MeshStandardMaterial({color:m})));obj.position.set(x,y,z);obj.scale.set(a,h,d);obj.castShadow=obj.receiveShadow=true;S.add(obj);return obj}
 const rooms=[[0,-.75,3.15,6.35],[-3,3.92,3,1.68],[-1.52,-.21,1.52,3.38],[3.15,2.2,3.15,3.4]];
 for(let [x,z,a,d] of rooms){b(x+a/2,-.092,z+d/2,a,.175,d,0x827767);let A=Math.round(a/.59),D=Math.round(d/.59);for(let j=0;j<A;j++)for(let k=0;k<D;k++)floors.push(b(x+(j+.5)*a/A,-.005,z+(k+.5)*d/D,a/A-.005,.01,d/D-.005,tile));tops.push(b(x+a/2,2.82,z+d/2,a,.04,d,w));let l=new T.PointLight(0xfff6e9,1.25,5);l.position.set(x+a/2,2.25,z+d/2);S.add(l)}
@@ -66,7 +70,7 @@ b(-1.82,.91,5.23,.66,.04,.44,0xa0aaa6);b(-1.82,.932,5.23,.57,.01,.35,0x475256);
 function tap(x,y,z){b(x,y,z,.034,.28,.034,ink);b(x,y+.14,z-.08,.034,.034,.19,ink)}
 const oval=new T.SphereGeometry(.55,32,18);
 const basinMat=new T.MeshStandardMaterial({color:0xf7f7f4,roughness:.14,metalness:.04,envMap:env,envMapIntensity:.45});
-const basinTile=new T.MeshStandardMaterial({color:0xdad8d0,roughness:.22,envMap:env,envMapIntensity:.3});
+const basinTile=new T.MeshStandardMaterial({map:photoTex('btile.jpg',0,0,1,1),roughness:.16,envMap:env,envMapIntensity:.5});
 
 const porcelain=new T.MeshStandardMaterial({color:0xf8f9f6,roughness:.21}),steel=new T.MeshStandardMaterial({color:0x92999b,metalness:.48,roughness:.26});
 function pipe(x,y,z,r,h,m,dir='y'){let o=b(x,y,z,r,h,r,m,new T.CylinderGeometry(1,1,1,28));if(dir==='x')o.rotation.z=Math.PI/2;if(dir==='z')o.rotation.x=Math.PI/2;return o}
@@ -131,7 +135,7 @@ for(let [y,z] of [[1.14,4.25],[1.10,4.22],[1.10,4.28]])pipe(-2.92,y,z,.009,.017,
 round(-2.92,1.12,4.34,.02,.042,.028,.004,0xdad5c9);
 pipe(-2.87,.80,4.78,.022,.16,steel,'x');pipe(-2.94,.80,4.78,.052,.024,steel,'x');pipe(-2.80,.765,4.78,.02,.075,steel);
 b(-2.68,.006,4.72,.16,.004,.16,0xdad5c9);pipe(-2.68,.012,4.72,.054,.006,steel);for(let a=-2;a<=2;a++)b(-2.68+.014*a,.016,4.72,.006,.002,.066,ink);
-b(-2.3,1.68,3.92,1.06,1.04,.02,new T.MeshBasicMaterial({map:bed}));b(-2.3,1.155,3.95,1.14,.045,.18,stone);
+b(-2.3,1.68,3.92,1.06,1.04,.02,new T.MeshBasicMaterial({map:kitViewTex}));b(-2.3,1.155,3.95,1.14,.045,.18,stone);
 for(let x of [-2.85,-1.75])b(x,1.68,3.92,.035,1.06,.06,ink);for(let y of [1.16,2.20])b(-2.3,y,3.92,1.12,.035,.06,ink);
 for(let x of [-2.68,-2.49,-2.30,-2.11,-1.92])b(x,1.68,3.92,.012,1.02,.012,ink);
 for(let y of [1.42,1.68,1.94])b(-2.3,y,3.92,1.08,.012,.012,ink);
@@ -146,7 +150,7 @@ b(3.07,1.23,1.61,.13,2.46,.12,paint);b(3.07,2.42,.84,.13,.12,1.57,paint);
 pipe(2.42,.965,5.516,.056,.045,steel,'z');pipe(2.362,.965,5.461,.017,.158,steel,'x');
 for(let obj of S.children)if(obj.isMesh&&obj.position.y>2.25&&!walls.includes(obj)&&!tops.includes(obj))tops.push(obj);
 for(let [lx,ly,lz,li] of [[-1.3,2.3,4.7,1.4],[-.78,2.25,2.7,1.2],[-.78,2.25,.55,1.2],[-.78,2.15,1.78,1.1]]){let pl=new T.PointLight(0xfff5e4,li,4.2);pl.position.set(lx,ly,lz);S.add(pl)}
-const doors=[],doorMeshes=[],doorMat=new T.MeshStandardMaterial({color:0xeee7da,roughness:.42,envMap:env,envMapIntensity:.3});
+const doors=[],doorMeshes=[],doorMat=new T.MeshStandardMaterial({map:photoTex('door.jpg',0,0,1,1),roughness:.38,envMap:env,envMapIntensity:.35});
 function makeDoor(hx,hz,len,dir,rotOpen,roomName){
  let g=new T.Group();g.position.set(hx,0,hz);S.add(g);
  let leaf=new T.Mesh(box,doorMat);leaf.castShadow=leaf.receiveShadow=true;
