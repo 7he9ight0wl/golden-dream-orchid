@@ -17,13 +17,31 @@
 <section id=amenities class=pad><div class=label>Community amenities</div><h2>Life at Golden Dream</h2><div class=scenes><figure><img src="pool.jpg" alt="Crown Taloja swimming pool"><figcaption>Swimming pool<span>Crown Taloja · Lodha photograph</span></figcaption></figure><figure><img src="garden.jpg" alt="Garden courtyard illustration"><figcaption>Garden courtyard<span>Lodha artist’s impression</span></figcaption></figure><figure><img src="play.jpg" alt="Children’s play area illustration"><figcaption>Play area<span>Lodha artist’s impression</span></figcaption></figure></div><div class=source>Crown Taloja community images from <a href="https://www.lodhagroup.com/sites/default/files/2024-04/Lodha_Integrated%2BAnnual%2BReport%2BFY23.pdf#page=84">Lodha’s annual report</a> and <a href="https://doc.squareyards.com/ProjectKnowledge/Brochure_532c4a5ece55415280c4f98288d60e5e.pdf#page=19">project brochure</a>. Illustrations may differ from current facilities.</div><div class=grid id=features></div>
 <p>Confirm access, timings, charges and parking arrangements at your visit. No reserved space is promised.</p></section>
 <div class=visit id=visit><section class=duo><div><div class=label>Direct owner sale</div><h2>When would you like to visit?</h2><p>Leave your name and mobile number for a callback about this flat. Please wait for the owner to confirm a time before travelling.</p><p class=note>By submitting you agree to a call about this flat. Details are stored privately in Google Sheets.</p></div>
-<form id="contactForm" method="POST" action="https://docs.google.com/forms/d/e/1FAIpQLSfs29ZY6dipLTz6W-PwAR5bJJFykKK7diPWbVm1NEOlKpxmDQ/formResponse" target="_blank" rel="noopener">
+<form id="contactForm" method="POST" action="https://docs.google.com/forms/d/e/1FAIpQLSfs29ZY6dipLTz6W-PwAR5bJJFykKK7diPWbVm1NEOlKpxmDQ/formResponse" target="callbackResult">
 <label>Your name<input required name="entry.1256468862" autocomplete="name" maxlength="60" pattern="[^=+@\- ].*" placeholder="Full name"></label>
 <label>Mobile number<input type="tel" inputmode="numeric" autocomplete="tel-national" required name="entry.1229797641" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit Indian mobile" title="Enter a 10-digit Indian mobile number"></label>
 <label>Preferred visit time (optional)<input maxlength="90" pattern="[^=+@\- ].*" name="entry.732002784" placeholder="Saturday after 4 pm"></label>
-<button class=btn>Request a callback</button><p class=note>Confirmation opens in a new tab.</p></form></section></div>
+<button class=btn type="submit">Request a callback</button><p class=note style="font-size:17px;font-weight:600;color:#123e35" role="status" aria-live="polite" id="callbackStatus"></p></form><iframe name="callbackResult" hidden style="display:none" title="Callback submission"></iframe></section></div>
 <footer>Golden Dream · Orchid-H <a href="#">Back to top</a></footer>
 <script>
+const enquiry=document.getElementById('contactForm'),sendButton=enquiry.querySelector('button'),feedback=document.getElementById('callbackStatus');
+enquiry.addEventListener('submit',async event=>{
+ event.preventDefault();
+ if(sendButton.disabled)return;
+ sendButton.disabled=true;
+ sendButton.textContent='Sending…';
+ feedback.textContent='';
+ try{
+  await fetch(enquiry.action,{method:'POST',body:new URLSearchParams(new FormData(enquiry)),mode:'no-cors',credentials:'omit',signal:AbortSignal.timeout(20000)});
+  enquiry.reset();
+  sendButton.textContent='Request sent';feedback.textContent='We will reach out to you soon.';
+  setTimeout(()=>{sendButton.disabled=false;sendButton.textContent='Request a callback'},6000);
+ }catch(error){
+  feedback.textContent='Could not confirm sending. Check your connection and try again.';
+  sendButton.disabled=false;sendButton.textContent='Try again';
+ }
+});
+
 const $=id=>document.getElementById(id);const allPhotos=[["Living-AI.png","Living room"],["Kitchen-AI.png","Kitchen"],["room10.jpg","Bedroom window"],["room17.jpg","Bedroom"],["room16.jpg","Bedroom entry"],["room18.jpg","Washbasin"],["room0.jpg","Toilet"],["room2.jpg","Bath area"],["room11.jpg","Entry view"],["room15.jpg","Living space"],["room1.jpg","Entrance"],["room13.jpg","Kitchen entry"],["room20.jpg","Kitchen counter"],["room3.jpg","Ventilation"],["room5.jpg","Wall detail"],["room8.jpg","Bath fittings"],["room9.jpg","Bath floor"],["view12.jpg","Grille view"],["view6.jpg","Window outlook"],["view7.jpg","Courtyard"],["view19.jpg","Outdoor view"]];let photos=[0,1,4,2,5,7,6,19,9].map(i=>allPhotos[i]),index=0,startX=0,swiped=false;
 const highlights=photos;$('morePhotos').onclick=()=>{const active=photos[index];photos=photos===highlights?allPhotos:highlights;index=Math.max(0,photos.indexOf(active));$('morePhotos').textContent=photos===highlights?'View all 21 photos':'Back to highlights';draw()};function draw(){const root=$('stage');root.replaceChildren();photos.forEach(([src,name],j)=>{let b=document.createElement('button'),im=new Image;im.src=src;im.alt=name;b.append(im);root.append(b);b.onclick=()=>{if(swiped)return;if(index!==j){index=j;rotate(0);return}$('zoom').src=src;$('zoom').alt=name;$('detail').textContent=name;$('light').showModal()}});rotate(0)}
 function rotate(step){index=(index+step+photos.length)%photos.length;[...$('stage').children].forEach((b,j)=>{let d=(j-index+photos.length)%photos.length;if(d>photos.length/2)d-=photos.length;if(photos.length===2)d=j-index;b.style.transform='translateX('+d*62+'%) translateZ('+(-Math.abs(d)*215)+'px) rotateY('+(-d*38)+'deg)';b.style.zIndex=5-Math.abs(d);b.style.opacity=Math.abs(d)>1?0:d?.76:1;b.disabled=Math.abs(d)>1});$('caption').textContent=photos[index][1]}
@@ -31,4 +49,6 @@ $('prev').onclick=()=>rotate(-1);$('next').onclick=()=>rotate(1);$('stage').onpo
 draw();
 for(let [title,desc,path] of [['Clubhouse & gym','Shared spaces for workouts and get-togethers.','M2 12L16 3l14 9M5 13v15h22V13M12 28V17h8v11'],['Pool & garden','A swim or a walk in the garden.','M2 22q4 -4 8 0t8 0t8 0M2 28q4 -4 8 0t8 0t8 0M9 18V7a4 4 0 0 1 8 0M21 18V7a4 4 0 0 1 8 0M9 11h12M9 16h12'],['Lift & parking','Lift access and parking within the community.','M4 3h24v26H4zM16 4v24M7 15l3 -4 3 4M19 15l3 4 3 -4'],['Security & water','Security staff and water supply for residents.','M16 2L4 7v9q1 9 12 14 11 -5 12 -14V7zM10 15l4 4 8 -9']])$('features').insertAdjacentHTML('beforeend','<article><svg viewBox="0 0 32 32" aria-hidden="true"><path d="'+path+'"/></svg><h3>'+title+'</h3><p>'+desc+'</p></article>')
 </script></html>
+
+
 
