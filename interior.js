@@ -3,8 +3,8 @@ import {RoundedBoxGeometry} from './RoundedBoxGeometry.js';
 import * as T from './three.module.min.js';
 const S=new T.Scene,C=new T.PerspectiveCamera(72,1,.025,60),R=new T.WebGLRenderer({alpha:true,antialias:true}),E=R.domElement;
 document.body.append(E);document.querySelector('#tip').remove();R.setPixelRatio(Math.min(2,devicePixelRatio));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.06;
-const pm=new T.PMREMGenerator(R),env=pm.fromScene(new RoomEnvironment(R),.04).texture;pm.dispose();S.environment=env;S.environmentIntensity=.38;
-const sun=new T.DirectionalLight(0xfff3e4,1.15);sun.position.set(-3,9,4);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9});sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.013;S.add(sun,new T.HemisphereLight(0xfffcff,0xffe2bc,1.25));
+const pm=new T.PMREMGenerator(R),env=pm.fromScene(new RoomEnvironment(R),.04).texture;pm.dispose();S.environment=env;S.environmentIntensity=.48;
+const sun=new T.DirectionalLight(0xfff6ea,1.25);sun.position.set(-3,9,4);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9});sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.013;sun.shadow.radius=3;S.add(sun,new T.HemisphereLight(0xf4f8ff,0xffe4c4,1.15));
 const box=new T.BoxGeometry(),mats={},walls=[],floors=[],tops=[],tags=[],barriers=[],ink=0x2e3030,w=0xfffdf3,oak=0xb79f80;
 function grain(color,n,r){let data=new Uint8Array(256*256*4);for(let i=0;i<data.length;i+=4){data[i]=data[i+1]=data[i+2]=255-n*Math.random();data[i+3]=255}let map=new T.DataTexture(data,256,256);map.magFilter=T.LinearFilter;map.needsUpdate=true;return new T.MeshStandardMaterial({color,map,roughness:r})}
 const loader=new T.TextureLoader();
@@ -48,11 +48,12 @@ function shading(mat,isTile){
  vec3 glow=texture2D(living,st,1.7).rgb;
  outgoingLight=mix(outgoingLight,glow,.34);
  }
- float edge=min(abs(wp.x),min(abs(wp.x-3.15),abs(wp.z-wz)));
- outgoingLight*=.82+.18*smoothstep(0.,.28,edge);`:`
+ float edge=min(min(abs(wp.x),abs(wp.x-3.15)),min(abs(wp.x-6.95),abs(wp.z-wz)));
+ outgoingLight*=.78+.22*smoothstep(0.,.35,edge);`:`
  float falloff=min(wp.y,2.8-wp.y);
- outgoingLight*=.72+.28*smoothstep(.0,.56,falloff);
- outgoingLight*=.88+.12*smoothstep(.0,.6,min(abs(wp.z),abs(wp.z-5.6)));`)+'\n#include <opaque_fragment>');
+ outgoingLight*=.70+.30*smoothstep(.0,.52,falloff);
+ float cAO=min(min(abs(wp.x),abs(wp.x-3.15)),min(abs(wp.z+.75),abs(wp.z-5.6)));
+ outgoingLight*=.82+.18*smoothstep(.0,.55,cAO);`)+'\n#include <opaque_fragment>');
  };mat.customProgramCacheKey=()=>isTile?'tile':'plaster'
 }
 shading(tile,true);shading(paint,false);
@@ -139,17 +140,31 @@ b(-2.3,1.68,3.92,1.06,1.04,.02,new T.MeshBasicMaterial({map:kitViewTex}));b(-2.3
 for(let x of [-2.85,-1.75])b(x,1.68,3.92,.035,1.06,.06,ink);for(let y of [1.16,2.20])b(-2.3,y,3.92,1.12,.035,.06,ink);
 for(let x of [-2.68,-2.49,-2.30,-2.11,-1.92])b(x,1.68,3.92,.012,1.02,.012,ink);
 for(let y of [1.42,1.68,1.94])b(-2.3,y,3.92,1.08,.012,.012,ink);
-const bronze=new T.MeshStandardMaterial({color:0x513c2a,metalness:.65,roughness:.39,envMap:env});
-pipe(1.575,2.57,1.81,.019,.4,bronze);pipe(1.575,2.764,1.81,.084,.065,bronze);
-pipe(1.575,2.394,1.81,.128,.078,bronze);pipe(1.575,2.346,1.81,.094,.026,bronze);
-for(let i=0;i<3;i++){let a=2*Math.PI*i/3;round(1.575+.37*Math.cos(a),2.397,1.81+.37*Math.sin(a),.5,.013,.105,.006,bronze).rotation.y=-a;b(1.575+.126*Math.cos(a),2.397,1.81+.126*Math.sin(a),.165,.016,.049,bronze).rotation.y=-a}
-round(1.575,2.767,3.78,.085,.05,1.17,.015,w);pipe(1.575,2.731,3.78,.021,1.13,new T.MeshBasicMaterial({color:0xffffff}),'z');
-for(let z of [3.22,4.34])b(1.575,2.74,z,.055,.063,.04,0xb0aaa0);
+const bronze=new T.MeshStandardMaterial({color:0x513c2a,metalness:.65,roughness:.39,envMap:env}),glowMat=new T.MeshBasicMaterial({color:0xffffff}),fans=[];
+function addFan(fx,fz){
+ pipe(fx,2.57,fz,.019,.4,bronze);pipe(fx,2.764,fz,.084,.065,bronze);
+ let spin=new T.Group();spin.position.set(fx,2.397,fz);S.add(spin);
+ const addP=(px,py,pz,sx,sy,sz,m,g=box)=>{let o=new T.Mesh(g,m);o.scale.set(sx,sy,sz);o.position.set(px,py,pz);o.castShadow=true;spin.add(o);return o};
+ addP(0,0,0,.256,.078,.256,bronze,new T.CylinderGeometry(.5,.5,1,24));
+ addP(0,-.048,0,.188,.026,.188,bronze,new T.CylinderGeometry(.5,.5,1,24));
+ for(let i=0;i<3;i++){let a=2*Math.PI*i/3;
+  let b1=new T.Mesh(new RoundedBoxGeometry(.5,.013,.105,3,.006),bronze);b1.position.set(.37*Math.cos(a),0,.37*Math.sin(a));b1.rotation.y=-a;b1.castShadow=true;spin.add(b1);
+  let b2=addP(.126*Math.cos(a),0,.126*Math.sin(a),.165,.016,.049,bronze);b2.rotation.y=-a}
+ tops.push(spin);fans.push(spin);
+}
+function addTube(tx,ty,tz,dir='z'){
+ round(tx,ty+.036,tz,dir==='z'?.085:1.17,.05,dir==='z'?1.17:.085,.015,w);
+ pipe(tx,ty,tz,.021,1.13,glowMat,dir);
+ for(let d of [-.56,.56])b(tx+(dir==='x'?d:0),ty+.009,tz+(dir==='z'?d:0),.055,.063,.04,0xb0aaa0);
+}
+addFan(1.575,1.81);addFan(5.05,3.60);
+addTube(1.575,2.731,3.78,'z');addTube(5.05,2.47,1.72,'x');addTube(-1.1,2.48,5.50,'x');
+for(let [lx,lz] of [[-.76,1.76],[-.76,2.70],[-.76,.54]]){let o=pipe(lx,2.38,lz,.09,.016,glowMat);tops.push(o)}
 for(let [x,z] of [[.074,.95],[3.076,2.4],[6.87,4.03]])for(let i of [-.066,0,.066])round(x,.998,z+i,.04,.056,.038,.004,0xe0dbcf);
 b(3.07,1.23,1.61,.13,2.46,.12,paint);b(3.07,2.42,.84,.13,.12,1.57,paint);
 pipe(2.42,.965,5.516,.056,.045,steel,'z');pipe(2.362,.965,5.461,.017,.158,steel,'x');
 for(let obj of S.children)if(obj.isMesh&&obj.position.y>2.25&&!walls.includes(obj)&&!tops.includes(obj))tops.push(obj);
-for(let [lx,ly,lz,li] of [[-1.3,2.3,4.7,1.4],[-.78,2.25,2.7,1.2],[-.78,2.25,.55,1.2],[-.78,2.15,1.78,1.1]]){let pl=new T.PointLight(0xfff5e4,li,4.2);pl.position.set(lx,ly,lz);S.add(pl)}
+for(let [lx,ly,lz,li] of [[-1.3,2.3,4.7,1.45],[-.78,2.25,2.7,1.2],[-.78,2.25,.55,1.2],[-.78,2.15,1.78,1.1],[5.05,2.3,3.6,1.5],[1.58,2.45,3.7,1.1]]){let pl=new T.PointLight(0xfff5e4,li,4.8);pl.position.set(lx,ly,lz);S.add(pl)}
 const doors=[],doorMeshes=[],doorMat=new T.MeshStandardMaterial({map:photoTex('door.jpg',0,0,1,1),roughness:.38,envMap:env,envMapIntensity:.35});
 function makeDoor(hx,hz,len,dir,rotOpen,roomName){
  let g=new T.Group();g.position.set(hx,0,hz);S.add(g);
@@ -183,7 +198,7 @@ function toggleDoor(d,force){
  d.anim=requestAnimationFrame(step);
 }
 barriers.push([-1.125,5.24,2.15,.64],[-2.60,5.26,.84,.68],[-1.33,1.82,.53,.59],[-.78,.23,.46,.81]);
-const views={Layout:null,Hall:[1.58,5.3,0],Kitchen:[.55,4.45,-1.65],Basin:[.68,1.78,-1.57],Washroom:[-.78,1.66,Math.PI],Toilet:[-.78,2.03,0],Utility:[-1.45,4.45,-1.57],Bedroom:[3.65,4.9,.32]};
+const views={Layout:null,Hall:[1.58,5.3,0],Kitchen:[.55,4.45,-1.65],Basin:[.68,1.78,-1.57],Washroom:[-.78,1.66,Math.PI],Toilet:[-.78,2.03,0],Utility:[-1.45,4.45,-1.57],Bedroom:[4.25,4.95,.28]};
 for(let [name,x,z] of [['Kitchen',-1.15,4.55],['Utility',-2.6,4.72],['Washroom',-.78,2.77],['Basin',-.6,1.82],['Toilet',-.78,.39],['Bedroom',5.05,3.60],['Hall',1.58,1.82],['Entry',2.11,5.78]]){
 let c=document.createElement('canvas');c.width=512;c.height=116;let g=c.getContext('2d');g.fillStyle='#163e35';g.beginPath();g.roundRect(2,2,508,112,54);g.fill();g.fillStyle='white';g.font='500 55px Arial';g.textAlign='center';g.fillText(name,256,78);let map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;let tag=new T.Sprite(new T.SpriteMaterial({map,depthTest:false}));tag.renderOrder=100;tag.position.set(x,1.08,z);tag.scale.set(1.44,.326,1);tag.name=name==='Entry'?'Hall':name;S.add(tag);tags.push(tag)}
 const $=id=>document.getElementById(id),photo=$('photo'),buttons=[],clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),ray=new T.Raycaster(),cursor=new T.Vector2();
@@ -229,3 +244,4 @@ E.onpointerup=e=>{if(!moved&&!panning)aim(e);pts.delete(e.pointerId);if(!pts.siz
 E.onwheel=e=>{e.preventDefault();zoom=clamp(zoom+e.deltaY*.001,layout?.22:.52,layout?1.45:1.32);draw()};
 $('forward').onclick=()=>{if(layout)select('Hall');else walk(pos[0]+Math.sin(angle)*1.12,pos[1]-Math.cos(angle)*1.12)};
 window.onresize=()=>{C.aspect=innerWidth/innerHeight;R.setSize(innerWidth,innerHeight);draw()};select('Hall');window.onresize();
+(function spinLoop(){requestAnimationFrame(spinLoop);if(!layout){fans.forEach(f=>f.rotation.y+=.035);R.render(S,C)}})();
