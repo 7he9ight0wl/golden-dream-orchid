@@ -170,6 +170,28 @@ pipe(2.42,.965,5.516,.056,.045,steel,'z');pipe(2.362,.965,5.461,.017,.158,steel,
 for(let obj of S.children)if(obj.isMesh&&obj.position.y>2.25&&!walls.includes(obj)&&!tops.includes(obj))tops.push(obj);
 for(let [lx,ly,lz,li] of [[-1.3,2.3,4.7,1.45],[-.78,2.25,2.7,1.2],[-.78,2.25,.55,1.2],[-.78,2.15,1.78,1.1],[5.05,2.3,3.6,1.5],[1.58,2.45,3.7,1.1]]){let pl=new T.PointLight(0xfff5e4,li,4.8);pl.position.set(lx,ly,lz);S.add(pl)}
 const doors=[],doorMeshes=[],doorMat=new T.MeshStandardMaterial({map:photoTex('door.jpg',0,0,1,1),bumpMap:stoneBump,bumpScale:.0012,roughness:.36,envMap:env,envMapIntensity:.38});
+const furnishGroup=new T.Group();furnishGroup.visible=false;S.add(furnishGroup);
+const fAdd=(x,y,z,a,h,d,m,g=box)=>{let o=new T.Mesh(g,m.isMaterial?m:(mats[m]??=new T.MeshStandardMaterial({color:m,roughness:.55})));o.position.set(x,y,z);o.scale.set(a,h,d);o.castShadow=o.receiveShadow=true;furnishGroup.add(o);return o};
+const fRound=(x,y,z,a,h,d,r,m)=>fAdd(x,y,z,1,1,1,m,new RoundedBoxGeometry(a,h,d,3,r));
+const sofaMat=new T.MeshStandardMaterial({color:0x6e7f74,roughness:.78}),woodMat=new T.MeshStandardMaterial({color:0x8c6747,roughness:.45,envMap:env,envMapIntensity:.3}),tvMat=new T.MeshStandardMaterial({color:0x111518,roughness:.18,metalness:.3,envMap:env,envMapIntensity:.8});
+// Hall: Sofa, Coffee Table, TV Console + 43" TV, Plant
+fRound(2.68,.24,1.6,.78,.36,1.95,.06,sofaMat);fRound(2.96,.52,1.6,.18,.48,1.95,.05,sofaMat);
+for(let dz of [-.86,.86])fRound(2.68,.40,1.6+dz,.74,.32,.14,.04,sofaMat);
+fRound(1.75,.22,1.6,.55,.05,.95,.02,woodMat);for(let dx of [-.22,.22])for(let dz of [-.40,.40])fAdd(1.75+dx,.10,1.6+dz,.03,.20,.03,ink);
+fRound(.22,.26,1.6,.34,.36,1.35,.02,woodMat);fRound(.08,1.25,1.6,.04,.58,1.02,.015,tvMat);
+fAdd(.42,.18,-.35,.22,.36,.22,0xb87a56,new T.CylinderGeometry(.5,.38,1,20));fAdd(.42,.52,-.35,.32,.42,.32,0x3a6b47,new T.SphereGeometry(.5,16,12));
+// Bedroom: Queen Bed, Side Table, Wardrobe
+fRound(5.45,.22,3.10,1.95,.28,1.55,.04,woodMat);fRound(5.45,.42,3.10,1.88,.18,1.48,.04,0xf4f1ea);
+fRound(6.36,.68,3.10,.08,.75,1.55,.03,woodMat);for(let dz of [-.35,.35])fRound(6.18,.55,3.10+dz,.26,.10,.48,.03,0xffffff);
+fRound(5.15,.44,3.10,1.25,.16,1.46,.03,0x6e7f74);
+fRound(6.58,1.05,4.90,.58,2.08,1.15,.02,woodMat);fRound(6.28,1.05,4.90,.02,1.96,1.08,.01,0xdccbb5);
+// Kitchen: Gas Stove + Fridge
+fRound(-.85,.92,5.24,.62,.05,.44,.015,0x1a1d20);for(let dx of [-.16,.16])fAdd(-.85+dx,.95,5.24,.14,.02,.14,steel,new T.CylinderGeometry(.5,.5,1,20));
+fRound(-.35,.78,4.28,.58,1.52,.58,.03,0xd8dde0);
+// Utility: Front-load Washing Machine
+fRound(-2.58,.43,4.42,.60,.84,.58,.03,0xf2f4f5);fAdd(-2.27,.46,4.42,.03,.38,.38,0x2a3236,new T.CylinderGeometry(.5,.5,1,24));
+// Washroom: Wall Geyser
+fRound(-1.32,2.02,2.96,.28,.44,.26,.06,0xf4f5f2);
 tops.push(b(2.11,1.4,5.6,.98,2.8,.09,doorMat));
 function makeDoor(hx,hz,len,dir,rotOpen,roomName){
  let g=new T.Group();g.position.set(hx,0,hz);S.add(g);
@@ -241,6 +263,7 @@ const ring=new T.Mesh(new T.RingGeometry(.105,.15,48),new T.MeshBasicMaterial({c
 function draw(){if(layout){let r=Math.max(12.8,12.1/C.aspect)*zoom;C.position.set(target[0]+r*Math.cos(pitch)*Math.sin(angle),r*Math.sin(pitch),target[1]+r*Math.cos(pitch)*Math.cos(angle));C.lookAt(target[0],.48,target[1]);C.fov=43;$('compass').style.transform=`rotate(${(90+angle*180/Math.PI).toFixed(1)}deg)`}else{let [x,z]=pos;C.position.set(x,1.43,z);C.lookAt(x+Math.sin(angle),1.43+pitch,z-Math.cos(angle));C.fov=Math.min(103,(C.aspect<1?83:65)*zoom)}C.updateProjectionMatrix();R.render(S,C)}
 function mark(k){active=k;buttons.forEach(el=>el.setAttribute('aria-pressed',el.textContent===k));$('swap').hidden=true;$('compass').hidden=!layout;stage360.hidden=true;document.querySelector('footer span').textContent=layout?'Drag to orbit & tilt · Right-drag to pan · Scroll to zoom · Tap room to enter':'Tap floor to walk · Drag to turn · Pinch to zoom';}
 $('compass').onclick=()=>{if(layout){angle=0;pitch=.68;target=[1.4,2.6];zoom=.82;draw()}};
+$('furnish').onclick=()=>{furnishGroup.visible=!furnishGroup.visible;$('furnish').setAttribute('aria-pressed',furnishGroup.visible);draw()};
 $('swap').onclick=()=>{photoMode=!photoMode;mark(active);if(photoMode)showRoomPhoto(active);else draw()};
 function select(k){cancelAnimationFrame(anim);layout=k==='Layout';if(!layout){let [x,z,a]=views[k];pos=[x,z];angle=a;pitch=k==='Toilet'?-.44:k==='Washroom'?-.346:-.13;for(let d of doors)if(d.roomName===k)toggleDoor(d,true);if(photoMode)showRoomPhoto(k)}else{target=[1.4,2.6];angle=-.45;pitch=.68}zoom=layout?.82:1;ring.visible=false;walls.forEach(m=>{m.scale.y=layout?1.85:2.8;m.position.y=m.scale.y/2});doors.forEach(d=>d.group.scale.y=layout?1.85/2.12:1);tops.forEach(m=>m.visible=!layout);tags.forEach(m=>m.visible=layout);mark(k);draw()}
 const gates=[[1.42,4.36],[1.38,1.81],[.25,4.42],[-.29,4.42],[2.82,4.1],[3.55,4.1],[.31,1.81],[-.72,1.81],[-.72,.81],[-.72,2.69]];
