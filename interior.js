@@ -185,6 +185,10 @@ fRound(5.92,.22,3.10,1.95,.28,1.55,.04,woodMat);fRound(5.92,.42,3.10,1.88,.18,1.
 fRound(6.85,.68,3.10,.08,.75,1.55,.03,woodMat);for(let dz of [-.35,.35])fRound(6.66,.55,3.10+dz,.26,.10,.48,.03,0xffffff);
 fRound(5.62,.44,3.10,1.25,.16,1.46,.03,0x6e7f74);
 fRound(6.58,1.05,4.90,.58,2.08,1.15,.02,woodMat);fRound(6.28,1.05,4.90,.02,1.96,1.08,.01,0xdccbb5);
+// Bedroom PC Desk + Monitor + Chair (near window corner)
+fRound(3.85,.74,2.05,1.12,.04,.55,.015,woodMat);for(let dx of [-.50,.50])for(let dz of [-.22,.22])fAdd(3.85+dx,.36,2.05+dz,.03,.72,.03,ink);
+fRound(3.85,1.04,1.88,.62,.36,.03,.01,tvMat);fAdd(3.85,.82,1.88,.06,.14,.04,ink);fRound(3.85,.77,2.08,.36,.015,.13,.005,ink);
+fRound(3.85,.45,2.52,.44,.06,.44,.02,sofaMat);fRound(3.85,.72,2.72,.42,.46,.05,.02,sofaMat);fAdd(3.85,.22,2.52,.05,.42,.05,ink);
 // Kitchen: Gas Stove on counter + Fridge against z=3.92 wall
 fRound(-.85,.92,5.24,.62,.05,.44,.015,0x1a1d20);for(let dx of [-.16,.16])fAdd(-.85+dx,.95,5.24,.14,.02,.14,steel,new T.CylinderGeometry(.5,.5,1,20));
 fRound(-1.15,.78,4.24,.58,1.52,.58,.03,0xd8dde0);
