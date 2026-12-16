@@ -198,8 +198,8 @@ fRound(4.35,.45,2.52,.44,.06,.44,.02,sofaMat);fRound(4.35,.72,2.72,.42,.46,.05,.
 // Kitchen: Gas Stove + Metallic Double-Door Fridge + Under-counter Stainless Dishwasher, Drawers & Cabinets
 fRound(-.85,.92,5.24,.62,.05,.44,.015,0x1a1d20);for(let dx of [-.16,.16])fAdd(-.85+dx,.95,5.24,.14,.02,.14,steel,new T.CylinderGeometry(.5,.5,1,20));
 const fridgeMat=new T.MeshStandardMaterial({color:0xcbd2d6,metalness:.55,roughness:.22,envMap:env,envMapIntensity:.8});
-const fridgeBody=fRound(-1.15,.78,4.24,.58,1.52,.58,.03,fridgeMat);fridgeBody.userData.onToggle=()=>{let on=!fridgeBody.userData.on;fridgeBody.userData.on=on;fridgeBody.material=new T.MeshStandardMaterial({color:on?0xe8f4f8:0xcbd2d6,emissive:on?0x1e3a44:0x000000,metalness:.55,roughness:.22,envMap:env});draw()};
-fAdd(-1.15,1.14,4.54,.54,.015,.02,ink);fAdd(-.92,1.32,4.54,.018,.22,.02,steel);fAdd(-.92,.82,4.54,.018,.32,.02,steel);
+const fridgeBody=fRound(-1.10,.88,4.28,.72,1.72,.66,.03,fridgeMat);fridgeBody.userData.onToggle=()=>{let on=!fridgeBody.userData.on;fridgeBody.userData.on=on;fridgeBody.material=new T.MeshStandardMaterial({color:on?0xe8f4f8:0xcbd2d6,emissive:on?0x1e3a44:0x000000,metalness:.55,roughness:.22,envMap:env});draw()};
+fAdd(-1.10,1.26,4.62,.68,.015,.02,ink);fAdd(-.80,1.46,4.62,.018,.26,.02,steel);fAdd(-.80,.90,4.62,.018,.38,.02,steel);fRound(-1.26,1.18,4.61,.16,.24,.02,.01,0x1f2428);
 fRound(-1.83,.41,5.22,.60,.78,.54,.02,fridgeMat);fRound(-1.83,.72,4.94,.56,.12,.02,.01,0x2a3034);fRound(-1.83,.62,4.94,.36,.02,.03,.005,steel);
 for(let dy of [.22,.56])fRound(-1.13,dy,5.22,.62,.32,.54,.015,0xe6dfd3),fRound(-1.13,dy+.08,4.94,.22,.018,.025,.005,steel);
 fRound(-.43,.41,5.22,.62,.78,.54,.015,0xe6dfd3);for(let dx of [-.14,.14])fRound(-.43+dx,.41,4.94,.29,.74,.02,.01,0xf0eae0),fRound(-.43+dx*0.3,.52,4.92,.018,.12,.025,.005,steel);
