@@ -161,8 +161,8 @@ function addTube(tx,ty,tz,dir='z'){
  pipe(tx,ty,tz,.021,1.13,glowMat,dir);
  for(let d of [-.56,.56])b(tx+(dir==='x'?d:0),ty+.009,tz+(dir==='z'?d:0),.055,.063,.04,0xb0aaa0);
 }
-addFan(1.70,1.81);addFan(5.30,3.60);
-addTube(1.70,2.731,3.78,'z');addTube(5.30,2.47,1.72,'x');addTube(-1.1,2.48,5.50,'x');
+addFan(1.70,.65);addFan(1.70,3.60);addFan(5.30,3.60);
+addTube(1.70,2.731,2.15,'z');addTube(1.70,2.731,4.65,'z');addTube(5.30,2.47,1.72,'x');addTube(-1.1,2.48,5.50,'x');
 for(let [lx,lz] of [[-.76,1.76],[-.76,2.70],[-.76,.54]]){let o=pipe(lx,2.38,lz,.09,.016,glowMat);tops.push(o)}
 for(let [x,z] of [[.074,.95],[3.326,2.4],[7.12,4.03]])for(let i of [-.066,0,.066])round(x,.998,z+i,.04,.056,.038,.004,0xe0dbcf);
 b(3.32,1.23,1.61,.13,2.46,.12,paint);b(3.32,2.42,.84,.13,.12,1.57,paint);
