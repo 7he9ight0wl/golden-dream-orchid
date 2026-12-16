@@ -174,11 +174,11 @@ const furnishGroup=new T.Group();furnishGroup.visible=false;S.add(furnishGroup);
 const fAdd=(x,y,z,a,h,d,m,g=box)=>{let o=new T.Mesh(g,m.isMaterial?m:(mats[m]??=new T.MeshStandardMaterial({color:m,roughness:.55})));o.position.set(x,y,z);o.scale.set(a,h,d);o.castShadow=o.receiveShadow=true;furnishGroup.add(o);return o};
 const fRound=(x,y,z,a,h,d,r,m)=>fAdd(x,y,z,1,1,1,m,new RoundedBoxGeometry(a,h,d,3,r));
 const sofaMat=new T.MeshStandardMaterial({color:0x6e7f74,roughness:.78}),woodMat=new T.MeshStandardMaterial({color:0x8c6747,roughness:.45,envMap:env,envMapIntensity:.3}),tvMat=new T.MeshStandardMaterial({color:0x111518,roughness:.18,metalness:.3,envMap:env,envMapIntensity:.8});
-// Hall: Sofa, Coffee Table, TV Console + 43" TV (between Basin & Kitchen doorways), Plant
-fRound(2.68,.24,3.12,.78,.36,1.95,.06,sofaMat);fRound(2.96,.52,3.12,.18,.48,1.95,.05,sofaMat);
-for(let dz of [-.86,.86])fRound(2.68,.40,3.12+dz,.74,.32,.14,.04,sofaMat);
-fRound(1.75,.22,3.12,.55,.05,.95,.02,woodMat);for(let dx of [-.22,.22])for(let dz of [-.40,.40])fAdd(1.75+dx,.10,3.12+dz,.03,.20,.03,ink);
-fRound(.22,.26,3.12,.34,.36,1.35,.02,woodMat);fRound(.08,1.25,3.12,.04,.58,1.02,.015,tvMat);
+// Hall: Sofa, Coffee Table, TV Console + 49" TV (between Window z=-0.75 & Basin z=1.37), Plant
+fRound(2.68,.24,.31,.78,.36,1.95,.06,sofaMat);fRound(2.96,.52,.31,.18,.48,1.95,.05,sofaMat);
+for(let dz of [-.86,.86])fRound(2.68,.40,.31+dz,.74,.32,.14,.04,sofaMat);
+fRound(1.75,.22,.31,.55,.05,.95,.02,woodMat);for(let dx of [-.22,.22])for(let dz of [-.40,.40])fAdd(1.75+dx,.10,.31+dz,.03,.20,.03,ink);
+fRound(.22,.26,.31,.34,.36,1.40,.02,woodMat);fRound(.08,1.25,.31,.04,.64,1.12,.015,tvMat);
 fAdd(.42,.18,-.35,.22,.36,.22,0xb87a56,new T.CylinderGeometry(.5,.38,1,20));fAdd(.42,.52,-.35,.32,.42,.32,0x3a6b47,new T.SphereGeometry(.5,16,12));
 // Bedroom: Queen Bed flush against right wall (x=6.90), Wardrobe in corner
 fRound(5.92,.22,3.10,1.95,.28,1.55,.04,woodMat);fRound(5.92,.42,3.10,1.88,.18,1.48,.04,0xf4f1ea);
