@@ -20,11 +20,11 @@ const kadappaMat=new T.MeshStandardMaterial({color:0x363634,roughness:.28,envMap
 const oakMat=new T.MeshStandardMaterial({color:oak,roughness:.45,envMap:env,envMapIntensity:.3});
 const kitViewTex=photoTex('view7.jpg',0,0,1,1);
 function b(x,y,z,a,h,d,m,g=box){let obj=new T.Mesh(g,m.isMaterial?m:(mats[m]??=new T.MeshStandardMaterial({color:m})));obj.position.set(x,y,z);obj.scale.set(a,h,d);obj.castShadow=obj.receiveShadow=true;S.add(obj);return obj}
-const rooms=[[0,-.75,3.15,6.35],[-3,3.92,3,1.68],[-1.52,-.21,1.52,3.38],[3.15,1.6,3.80,4.0]];
+const rooms=[[0,-.75,3.15,6.35],[-3.35,3.92,3.35,1.68],[-1.52,-.21,1.52,3.38],[3.15,1.6,3.80,4.0]];
 for(let [x,z,a,d] of rooms){b(x+a/2,-.092,z+d/2,a,.175,d,0x827767);let A=Math.round(a/.59),D=Math.round(d/.59);for(let j=0;j<A;j++)for(let k=0;k<D;k++)floors.push(b(x+(j+.5)*a/A,-.005,z+(k+.5)*d/D,a/A-.005,.01,d/D-.005,tile));tops.push(b(x+a/2,2.82,z+d/2,a,.04,d,w));let l=new T.PointLight(0xfff6e9,1.25,5);l.position.set(x+a/2,2.25,z+d/2);S.add(l)}
 function wall(x,z,a,d){walls.push(b(x,1.4,z,a,2.8,d,paint));b(x,.052,z,a+.018,.104,d+.018,0xb5a991);barriers.push([x,z,a,d])}
 const X=(x,a,c)=>wall(x,(a+c)/2,.09,c-a),Z=(z,a,c)=>wall((a+c)/2,z,c-a,.09);
-X(0,-.75,1.37);X(0,2.23,4.01);X(0,5.48,5.6);X(3.15,-.75,3.65);X(3.15,4.59,5.6);X(6.95,1.6,5.6);Z(5.6,-3,1.62);Z(5.6,2.6,6.95);X(-3,3.92,5.6);Z(3.92,-3,-2.85);Z(3.92,-1.75,0);b(-2.3,.5775,3.92,1.10,1.155,.09,paint);tops.push(b(-2.3,2.50,3.92,1.10,.60,.09,paint));Z(-.21,-1.52,0);Z(3.17,-1.52,0);X(-1.52,-.21,3.17);for(let z of [1.29,2.23]){Z(z,-1.52,-1.3);Z(z,-.26,0);tops.push(b(-.78,2.47,z,1.06,.7,.1,paint))}
+X(0,-.75,1.37);X(0,2.23,4.01);X(0,5.48,5.6);X(3.15,-.75,3.65);X(3.15,4.59,5.6);X(6.95,1.6,5.6);Z(5.6,-3.35,1.62);Z(5.6,2.6,6.95);X(-3.35,3.92,5.6);Z(3.92,-3.35,-2.85);Z(3.92,-1.75,0);b(-2.3,.5775,3.92,1.10,1.155,.09,paint);tops.push(b(-2.3,2.50,3.92,1.10,.60,.09,paint));Z(-.21,-1.52,0);Z(3.17,-1.52,0);X(-1.52,-.21,3.17);for(let z of [1.29,2.23]){Z(z,-1.52,-1.3);Z(z,-.26,0);tops.push(b(-.78,2.47,z,1.06,.7,.1,paint))}
 for(let [x,z,d] of [[0,4.745,1.47],[3.15,4.12,.94]]){for(let a of [-1,1])b(x,1.08,z+a*d/2,.14,2.16,.05,oakMat);tops.push(b(x,2.47,z,.12,.7,d+.06,paint))}
 tops.push(b(0,2.47,1.80,.12,.7,.92,paint));
 for(let a=0;a<2;a++)for(let j=0;j<3;j++)tops.push(b(-1.14+a*.75,2.40,.30+j*1.12,.74,.03,1.10,0xe6e1d6));
@@ -66,7 +66,7 @@ let cols=x===0?3:2;for(let c=1;c<cols;c++)b(x+.32+c*(a-.64)/cols,1.4,z+.02,.03,1
 for(let r=1;r<=6;r++)b(x+a/2,.44+r*.27,z+.025,a-.64,.012,.012,ink);
 let l=new T.PointLight(0xfffafa,2.1,5);l.position.set(x+a/2,1.71,z+.57);S.add(l);b(x+a/2,2.47,z+.09,1.12,.05,.052,w)}
 b(-1.125,.86,5.24,2.15,.075,.62,stone);b(-.08,.41,5.24,.065,.82,.62,stone);for(let x of [-1.48,-.78])b(x,.41,5.24,.045,.82,.6,kadappaMat);
-b(-2.60,1.4,5.26,.84,2.8,.68,paint);b(-2.60,.052,4.91,.86,.104,.02,0xb5a991);b(-2.17,1.4,5.24,.03,2.8,.64,paint);
+b(-2.78,1.4,5.26,1.18,2.8,.68,paint);b(-2.78,.052,4.91,1.20,.104,.02,0xb5a991);b(-2.17,1.4,5.24,.03,2.8,.64,paint);
 for(let a=0;a<2;a++)for(let j=0;j<5;j++)b(-2.15,.99+j*.294,5.08+a*.32,.015,.29,.315,kTileMat);
 b(-1.82,.91,5.23,.66,.04,.44,0xa0aaa6);b(-1.82,.932,5.23,.57,.01,.35,0x475256);
 function tap(x,y,z){b(x,y,z,.034,.28,.034,ink);b(x,y+.14,z-.08,.034,.034,.19,ink)}
@@ -135,11 +135,11 @@ pipe(-1.44,2.08,1.76,.045,.04,w,'x');b(-1.39,2.04,1.76,.05,.05,.05,new T.MeshBas
 pipe(-1.05,1.72,3.10,.028,.018,steel,'z');pipe(-1.05,1.72,3.06,.009,.06,steel,'z');pipe(-1.05,1.75,3.035,.009,.04,steel);
 pipe(-1.42,.95,2.35,.025,.05,steel,'x');b(-1.38,.95,2.35,.045,.045,.045,steel,new T.SphereGeometry(.5,16,12));
 b(1.69,1.04,5.54,.03,.16,.02,ink);b(1.69,.90,5.54,.14,.025,.02,ink);
-round(-2.94,1.12,4.28,.028,.125,.19,.012,w);
-for(let [y,z] of [[1.14,4.25],[1.10,4.22],[1.10,4.28]])pipe(-2.92,y,z,.009,.017,ink,'x');
-round(-2.92,1.12,4.34,.02,.042,.028,.004,0xdad5c9);
-pipe(-2.87,.80,4.78,.022,.16,steel,'x');pipe(-2.94,.80,4.78,.052,.024,steel,'x');pipe(-2.80,.765,4.78,.02,.075,steel);
-b(-2.68,.006,4.72,.16,.004,.16,0xdad5c9);pipe(-2.68,.012,4.72,.054,.006,steel);for(let a=-2;a<=2;a++)b(-2.68+.014*a,.016,4.72,.006,.002,.066,ink);
+round(-3.29,1.12,4.28,.028,.125,.19,.012,w);
+for(let [y,z] of [[1.14,4.25],[1.10,4.22],[1.10,4.28]])pipe(-3.27,y,z,.009,.017,ink,'x');
+round(-3.27,1.12,4.34,.02,.042,.028,.004,0xdad5c9);
+pipe(-3.22,.80,4.78,.022,.16,steel,'x');pipe(-3.29,.80,4.78,.052,.024,steel,'x');pipe(-3.15,.765,4.78,.02,.075,steel);
+b(-3.00,.006,4.72,.16,.004,.16,0xdad5c9);pipe(-3.00,.012,4.72,.054,.006,steel);for(let a=-2;a<=2;a++)b(-3.00+.014*a,.016,4.72,.006,.002,.066,ink);
 b(-2.3,1.68,3.92,1.06,1.04,.02,new T.MeshBasicMaterial({map:kitViewTex}));b(-2.3,1.155,3.95,1.14,.045,.18,stone);
 for(let x of [-2.85,-1.75])b(x,1.68,3.92,.035,1.06,.06,ink);for(let y of [1.16,2.20])b(-2.3,y,3.92,1.12,.035,.06,ink);
 for(let x of [-2.68,-2.49,-2.30,-2.11,-1.92])b(x,1.68,3.92,.012,1.02,.012,ink);
@@ -175,11 +175,14 @@ const furnishGroup=new T.Group();furnishGroup.visible=false;S.add(furnishGroup);
 const fAdd=(x,y,z,a,h,d,m,g=box)=>{let o=new T.Mesh(g,m.isMaterial?m:(mats[m]??=new T.MeshStandardMaterial({color:m,roughness:.55})));o.position.set(x,y,z);o.scale.set(a,h,d);o.castShadow=o.receiveShadow=true;furnishGroup.add(o);return o};
 const fRound=(x,y,z,a,h,d,r,m)=>fAdd(x,y,z,1,1,1,m,new RoundedBoxGeometry(a,h,d,3,r));
 const sofaMat=new T.MeshStandardMaterial({color:0x6e7f74,roughness:.78}),woodMat=new T.MeshStandardMaterial({color:0x8c6747,roughness:.45,envMap:env,envMapIntensity:.3}),tvMat=new T.MeshStandardMaterial({color:0x111518,roughness:.18,metalness:.3,envMap:env,envMapIntensity:.8});
-// Hall: Sofa, Coffee Table, TV Console + 49" TV (between Window z=-0.75 & Basin z=1.37), Plant
-fRound(2.68,.24,.31,.78,.36,1.95,.06,sofaMat);fRound(2.96,.52,.31,.18,.48,1.95,.05,sofaMat);
+// Hall: Plush 3-Seater Sofa + Cushions, Coffee Table, TV Console + 49" TV, Plant
+fRound(2.68,.18, .31,.80,.22,1.98,.05,sofaMat);
+for(let dz of [-.60,0,.60]){fRound(2.62,.34,.31+dz,.72,.14,.58,.05,0x7c8e82);fRound(2.94,.56,.31+dz,.16,.44,.56,.05,0x7c8e82)}
 for(let dz of [-.86,.86])fRound(2.68,.40,.31+dz,.74,.32,.14,.04,sofaMat);
+fRound(2.64,.46,-.38,.12,.28,.28,.04,0xd4e9a8);fRound(2.64,.46,.98,.12,.28,.28,.04,0xf5efe2);
 fRound(1.75,.22,.31,.55,.05,.95,.02,woodMat);for(let dx of [-.22,.22])for(let dz of [-.40,.40])fAdd(1.75+dx,.10,.31+dz,.03,.20,.03,ink);
-fRound(.22,.26,.31,.34,.36,1.40,.02,woodMat);const tvScreen=fRound(.08,1.25,.31,.04,.64,1.12,.015,tvMat);tvScreen.userData.onToggle=()=>{let on=!tvScreen.userData.on;tvScreen.userData.on=on;tvScreen.material=on?new T.MeshBasicMaterial({color:0x38bdf8}):tvMat;draw()};
+fRound(.22,.26,.31,.34,.36,1.40,.02,woodMat);
+const tvScreen=fRound(.08,1.25,.31,.04,.64,1.12,.015,tvMat);tvScreen.userData.onToggle=()=>{let on=!tvScreen.userData.on;tvScreen.userData.on=on;tvScreen.material=on?new T.MeshStandardMaterial({color:0x38bdf8,emissive:0x1e6091,emissiveIntensity:.85,roughness:.15}):tvMat;draw()};
 fAdd(.42,.18,-.35,.22,.36,.22,0xb87a56,new T.CylinderGeometry(.5,.38,1,20));fAdd(.42,.52,-.35,.32,.42,.32,0x3a6b47,new T.SphereGeometry(.5,16,12));
 // Bedroom: Queen Bed flush against right wall (x=6.90), Wardrobe in corner
 fRound(5.92,.22,3.10,1.95,.28,1.55,.04,woodMat);fRound(5.92,.42,3.10,1.88,.18,1.48,.04,0xf4f1ea);
@@ -190,14 +193,16 @@ fRound(6.58,1.05,4.90,.58,2.08,1.15,.02,woodMat);fRound(6.28,1.05,4.90,.02,1.96,
 fRound(3.85,.74,2.05,1.12,.04,.55,.015,woodMat);for(let dx of [-.50,.50])for(let dz of [-.22,.22])fAdd(3.85+dx,.36,2.05+dz,.03,.72,.03,ink);
 fRound(3.85,1.04,1.88,.62,.36,.03,.01,tvMat);fAdd(3.85,.82,1.88,.06,.14,.04,ink);fRound(3.85,.77,2.08,.36,.015,.13,.005,ink);
 fRound(3.85,.45,2.52,.44,.06,.44,.02,sofaMat);fRound(3.85,.72,2.72,.42,.46,.05,.02,sofaMat);fAdd(3.85,.22,2.52,.05,.42,.05,ink);
-// Kitchen: Gas Stove on counter + Fridge against z=3.92 wall
+// Kitchen: Gas Stove + Metallic Double-Door Fridge + Under-counter Stainless Dishwasher, Drawers & Cabinets
 fRound(-.85,.92,5.24,.62,.05,.44,.015,0x1a1d20);for(let dx of [-.16,.16])fAdd(-.85+dx,.95,5.24,.14,.02,.14,steel,new T.CylinderGeometry(.5,.5,1,20));
-const fridgeBody=fRound(-1.15,.78,4.24,.58,1.52,.58,.03,0xd8dde0);fridgeBody.userData.onToggle=()=>{let on=!fridgeBody.userData.on;fridgeBody.userData.on=on;fridgeBody.material=new T.MeshStandardMaterial({color:on?0xe8f4f8:0xd8dde0,emissive:on?0x1e3a44:0x000000,roughness:.25});draw()};
-fRound(-1.83,.41,5.22,.60,.78,.54,.02,0xc8ced2);fRound(-1.83,.72,4.94,.56,.12,.02,.01,0x2a3034);fRound(-1.83,.62,4.94,.36,.02,.03,.005,steel);
+const fridgeMat=new T.MeshStandardMaterial({color:0xcbd2d6,metalness:.55,roughness:.22,envMap:env,envMapIntensity:.8});
+const fridgeBody=fRound(-1.15,.78,4.24,.58,1.52,.58,.03,fridgeMat);fridgeBody.userData.onToggle=()=>{let on=!fridgeBody.userData.on;fridgeBody.userData.on=on;fridgeBody.material=new T.MeshStandardMaterial({color:on?0xe8f4f8:0xcbd2d6,emissive:on?0x1e3a44:0x000000,metalness:.55,roughness:.22,envMap:env});draw()};
+fAdd(-1.15,1.14,4.54,.54,.015,.02,ink);fAdd(-.92,1.32,4.54,.018,.22,.02,steel);fAdd(-.92,.82,4.54,.018,.32,.02,steel);
+fRound(-1.83,.41,5.22,.60,.78,.54,.02,fridgeMat);fRound(-1.83,.72,4.94,.56,.12,.02,.01,0x2a3034);fRound(-1.83,.62,4.94,.36,.02,.03,.005,steel);
 for(let dy of [.22,.56])fRound(-1.13,dy,5.22,.62,.32,.54,.015,0xe6dfd3),fRound(-1.13,dy+.08,4.94,.22,.018,.025,.005,steel);
 fRound(-.43,.41,5.22,.62,.78,.54,.015,0xe6dfd3);for(let dx of [-.14,.14])fRound(-.43+dx,.41,4.94,.29,.74,.02,.01,0xf0eae0),fRound(-.43+dx*0.3,.52,4.92,.018,.12,.025,.005,steel);
-// Utility: Front-load Washing Machine tucked in corner facing +x
-fRound(-2.62,.43,4.55,.58,.84,.60,.03,0xf2f4f5);fAdd(-2.32,.46,4.55,.03,.38,.38,0x2a3236,new T.CylinderGeometry(.5,.5,1,24));
+// Utility: Front-load Washing Machine tucked in deeper corner
+fRound(-2.90,.43,4.55,.58,.84,.60,.03,0xf2f4f5);fAdd(-2.60,.46,4.55,.03,.38,.38,0x2a3236,new T.CylinderGeometry(.5,.5,1,24));
 // Washroom: Wall Geyser
 fRound(-1.32,2.02,2.96,.28,.44,.26,.06,0xf4f5f2);
 tops.push(b(2.11,1.4,5.6,.98,2.8,.09,doorMat));
@@ -294,7 +299,7 @@ function step(now){let t=clamp((now-begin)/duration,0,1),u=t*t*(3-2*t),d=u*total
 anim=requestAnimationFrame(step)}
 
 for(let k of Object.keys(views)){let m=document.createElement('button');m.textContent=k;m.onclick=()=>travel(k);document.querySelector('nav').append(m);buttons.push(m)}
-function safe(x,z){return !(x<-.18&&z<-.015)&& rooms.some(([a,c,d,e])=>x>=a&&x<=a+d&&z>=c&&z<=c+e)&&x> -2.83&&x<6.78&&z>-.57&&z<5.43&&!(x>3.15&&z<1.76)&&!barriers.some(([i,j,u,v])=>Math.abs(x-i)<u/2+.105&&Math.abs(z-j)<v/2+.105)}
+function safe(x,z){return !(x<-.18&&z<-.015)&& rooms.some(([a,c,d,e])=>x>=a&&x<=a+d&&z>=c&&z<=c+e)&&x> -3.18&&x<6.78&&z>-.57&&z<5.43&&!(x>3.15&&z<1.76)&&!barriers.some(([i,j,u,v])=>Math.abs(x-i)<u/2+.105&&Math.abs(z-j)<v/2+.105)}
 function walk(x,z){cancelAnimationFrame(anim);let [u,v]=pos,dx=x-u,dz=z-v,len=Math.hypot(dx,dz);if(len<.04)return;let t=0;for(let i=1;i<=160;i++){if(!safe(u+dx*i/160,v+dz*i/160))break;t=i/160}
 if(t<.01)return;ring.visible=true;ring.position.set(u+dx*t,.025,v+dz*t);
 let start=performance.now(),ms=clamp(len*t*360,260,1050);
