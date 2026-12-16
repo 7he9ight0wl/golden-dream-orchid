@@ -174,22 +174,22 @@ const furnishGroup=new T.Group();furnishGroup.visible=false;S.add(furnishGroup);
 const fAdd=(x,y,z,a,h,d,m,g=box)=>{let o=new T.Mesh(g,m.isMaterial?m:(mats[m]??=new T.MeshStandardMaterial({color:m,roughness:.55})));o.position.set(x,y,z);o.scale.set(a,h,d);o.castShadow=o.receiveShadow=true;furnishGroup.add(o);return o};
 const fRound=(x,y,z,a,h,d,r,m)=>fAdd(x,y,z,1,1,1,m,new RoundedBoxGeometry(a,h,d,3,r));
 const sofaMat=new T.MeshStandardMaterial({color:0x6e7f74,roughness:.78}),woodMat=new T.MeshStandardMaterial({color:0x8c6747,roughness:.45,envMap:env,envMapIntensity:.3}),tvMat=new T.MeshStandardMaterial({color:0x111518,roughness:.18,metalness:.3,envMap:env,envMapIntensity:.8});
-// Hall: Sofa, Coffee Table, TV Console + 43" TV, Plant
-fRound(2.68,.24,1.6,.78,.36,1.95,.06,sofaMat);fRound(2.96,.52,1.6,.18,.48,1.95,.05,sofaMat);
-for(let dz of [-.86,.86])fRound(2.68,.40,1.6+dz,.74,.32,.14,.04,sofaMat);
-fRound(1.75,.22,1.6,.55,.05,.95,.02,woodMat);for(let dx of [-.22,.22])for(let dz of [-.40,.40])fAdd(1.75+dx,.10,1.6+dz,.03,.20,.03,ink);
-fRound(.22,.26,1.6,.34,.36,1.35,.02,woodMat);fRound(.08,1.25,1.6,.04,.58,1.02,.015,tvMat);
+// Hall: Sofa, Coffee Table, TV Console + 43" TV (between Basin & Kitchen doorways), Plant
+fRound(2.68,.24,3.12,.78,.36,1.95,.06,sofaMat);fRound(2.96,.52,3.12,.18,.48,1.95,.05,sofaMat);
+for(let dz of [-.86,.86])fRound(2.68,.40,3.12+dz,.74,.32,.14,.04,sofaMat);
+fRound(1.75,.22,3.12,.55,.05,.95,.02,woodMat);for(let dx of [-.22,.22])for(let dz of [-.40,.40])fAdd(1.75+dx,.10,3.12+dz,.03,.20,.03,ink);
+fRound(.22,.26,3.12,.34,.36,1.35,.02,woodMat);fRound(.08,1.25,3.12,.04,.58,1.02,.015,tvMat);
 fAdd(.42,.18,-.35,.22,.36,.22,0xb87a56,new T.CylinderGeometry(.5,.38,1,20));fAdd(.42,.52,-.35,.32,.42,.32,0x3a6b47,new T.SphereGeometry(.5,16,12));
-// Bedroom: Queen Bed, Side Table, Wardrobe
-fRound(5.45,.22,3.10,1.95,.28,1.55,.04,woodMat);fRound(5.45,.42,3.10,1.88,.18,1.48,.04,0xf4f1ea);
-fRound(6.36,.68,3.10,.08,.75,1.55,.03,woodMat);for(let dz of [-.35,.35])fRound(6.18,.55,3.10+dz,.26,.10,.48,.03,0xffffff);
-fRound(5.15,.44,3.10,1.25,.16,1.46,.03,0x6e7f74);
+// Bedroom: Queen Bed flush against right wall (x=6.90), Wardrobe in corner
+fRound(5.92,.22,3.10,1.95,.28,1.55,.04,woodMat);fRound(5.92,.42,3.10,1.88,.18,1.48,.04,0xf4f1ea);
+fRound(6.85,.68,3.10,.08,.75,1.55,.03,woodMat);for(let dz of [-.35,.35])fRound(6.66,.55,3.10+dz,.26,.10,.48,.03,0xffffff);
+fRound(5.62,.44,3.10,1.25,.16,1.46,.03,0x6e7f74);
 fRound(6.58,1.05,4.90,.58,2.08,1.15,.02,woodMat);fRound(6.28,1.05,4.90,.02,1.96,1.08,.01,0xdccbb5);
-// Kitchen: Gas Stove + Fridge
+// Kitchen: Gas Stove on counter + Fridge against z=3.92 wall
 fRound(-.85,.92,5.24,.62,.05,.44,.015,0x1a1d20);for(let dx of [-.16,.16])fAdd(-.85+dx,.95,5.24,.14,.02,.14,steel,new T.CylinderGeometry(.5,.5,1,20));
-fRound(-.35,.78,4.28,.58,1.52,.58,.03,0xd8dde0);
-// Utility: Front-load Washing Machine
-fRound(-2.58,.43,4.42,.60,.84,.58,.03,0xf2f4f5);fAdd(-2.27,.46,4.42,.03,.38,.38,0x2a3236,new T.CylinderGeometry(.5,.5,1,24));
+fRound(-1.15,.78,4.24,.58,1.52,.58,.03,0xd8dde0);
+// Utility: Front-load Washing Machine tucked in corner facing +x
+fRound(-2.62,.43,4.55,.58,.84,.60,.03,0xf2f4f5);fAdd(-2.32,.46,4.55,.03,.38,.38,0x2a3236,new T.CylinderGeometry(.5,.5,1,24));
 // Washroom: Wall Geyser
 fRound(-1.32,2.02,2.96,.28,.44,.26,.06,0xf4f5f2);
 tops.push(b(2.11,1.4,5.6,.98,2.8,.09,doorMat));
