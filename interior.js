@@ -20,12 +20,12 @@ const kadappaMat=new T.MeshStandardMaterial({color:0x363634,roughness:.28,envMap
 const oakMat=new T.MeshStandardMaterial({color:oak,roughness:.45,envMap:env,envMapIntensity:.3});
 const kitViewTex=photoTex('view7.jpg',0,0,1,1);
 function b(x,y,z,a,h,d,m,g=box){let obj=new T.Mesh(g,m.isMaterial?m:(mats[m]??=new T.MeshStandardMaterial({color:m})));obj.position.set(x,y,z);obj.scale.set(a,h,d);obj.castShadow=obj.receiveShadow=true;S.add(obj);return obj}
-const rooms=[[0,-.75,3.15,6.35],[-3.35,3.92,3.35,1.68],[-1.52,-.21,1.52,3.38],[3.15,1.6,3.80,4.0]];
+const rooms=[[0,-.75,3.40,6.35],[-3.35,3.92,3.35,1.68],[-1.52,-.21,1.52,3.38],[3.40,1.6,3.80,4.0]];
 for(let [x,z,a,d] of rooms){b(x+a/2,-.092,z+d/2,a,.175,d,0x827767);let A=Math.round(a/.59),D=Math.round(d/.59);for(let j=0;j<A;j++)for(let k=0;k<D;k++)floors.push(b(x+(j+.5)*a/A,-.005,z+(k+.5)*d/D,a/A-.005,.01,d/D-.005,tile));tops.push(b(x+a/2,2.82,z+d/2,a,.04,d,w));let l=new T.PointLight(0xfff6e9,1.25,5);l.position.set(x+a/2,2.25,z+d/2);S.add(l)}
 function wall(x,z,a,d){walls.push(b(x,1.4,z,a,2.8,d,paint));b(x,.052,z,a+.018,.104,d+.018,0xb5a991);barriers.push([x,z,a,d])}
 const X=(x,a,c)=>wall(x,(a+c)/2,.09,c-a),Z=(z,a,c)=>wall((a+c)/2,z,c-a,.09);
-X(0,-.75,1.37);X(0,2.23,4.01);X(0,5.48,5.6);X(3.15,-.75,3.65);X(3.15,4.59,5.6);X(6.95,1.6,5.6);Z(5.6,-3.35,1.62);Z(5.6,2.6,6.95);X(-3.35,3.92,5.6);Z(3.92,-3.35,-2.85);Z(3.92,-1.75,0);b(-2.3,.5775,3.92,1.10,1.155,.09,paint);tops.push(b(-2.3,2.50,3.92,1.10,.60,.09,paint));Z(-.21,-1.52,0);Z(3.17,-1.52,0);X(-1.52,-.21,3.17);for(let z of [1.29,2.23]){Z(z,-1.52,-1.3);Z(z,-.26,0);tops.push(b(-.78,2.47,z,1.06,.7,.1,paint))}
-for(let [x,z,d] of [[0,4.745,1.47],[3.15,4.12,.94]]){for(let a of [-1,1])b(x,1.08,z+a*d/2,.14,2.16,.05,oakMat);tops.push(b(x,2.47,z,.12,.7,d+.06,paint))}
+X(0,-.75,1.37);X(0,2.23,4.01);X(0,5.48,5.6);X(3.40,-.75,3.65);X(3.40,4.59,5.6);X(7.20,1.6,5.6);Z(5.6,-3.35,1.62);Z(5.6,2.6,7.20);X(-3.35,3.92,5.6);Z(3.92,-3.35,-2.85);Z(3.92,-1.75,0);b(-2.3,.5775,3.92,1.10,1.155,.09,paint);tops.push(b(-2.3,2.50,3.92,1.10,.60,.09,paint));Z(-.21,-1.52,0);Z(3.17,-1.52,0);X(-1.52,-.21,3.17);for(let z of [1.29,2.23]){Z(z,-1.52,-1.3);Z(z,-.26,0);tops.push(b(-.78,2.47,z,1.06,.7,.1,paint))}
+for(let [x,z,d] of [[0,4.745,1.47],[3.40,4.12,.94]]){for(let a of [-1,1])b(x,1.08,z+a*d/2,.14,2.16,.05,oakMat);tops.push(b(x,2.47,z,.12,.7,d+.06,paint))}
 tops.push(b(0,2.47,1.80,.12,.7,.92,paint));
 for(let a=0;a<2;a++)for(let j=0;j<3;j++)tops.push(b(-1.14+a*.75,2.40,.30+j*1.12,.74,.03,1.10,0xe6e1d6));
 tops.push(b(2.11,2.47,5.6,.98,.7,.09,paint));
@@ -41,25 +41,25 @@ function shading(mat,isTile){
  shader.vertexShader='varying vec3 wp;\n'+shader.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nwp=(modelMatrix*vec4(transformed,1.)).xyz;');
  shader.fragmentShader='varying vec3 wp;uniform sampler2D living;uniform sampler2D bed;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',(isTile?`
  vec3 rd=normalize(wp-cameraPosition);rd.y=-rd.y;
- float wz=wp.x>3.15?1.6:-.75;
+ float wz=wp.x>3.40?1.6:-.75;
  vec3 hit=wp+rd*((wz-wp.z)/min(-.001,rd.z));
- vec2 uv=vec2((hit.x-(wp.x>3.15?3.47:.32))/(wp.x>3.15?3.16:2.51),(hit.y-.44)/1.92);
+ vec2 uv=vec2((hit.x-(wp.x>3.40?3.72:.32))/(wp.x>3.40?3.16:2.76),(hit.y-.44)/1.92);
  if(rd.z<0.&&wp.x>0.&&min(uv.x,uv.y)>0.&&max(uv.x,uv.y)<1.){
- vec2 st=uv*.488+.006+vec2(wp.x>3.15?.5:0.,.5);
+ vec2 st=uv*.488+.006+vec2(wp.x>3.40?.5:0.,.5);
  vec3 glow=texture2D(living,st,1.7).rgb;
  outgoingLight=mix(outgoingLight,glow,.34);
  }
- float edge=min(min(abs(wp.x),abs(wp.x-3.15)),min(abs(wp.x-6.95),abs(wp.z-wz)));
+ float edge=min(min(abs(wp.x),abs(wp.x-3.40)),min(abs(wp.x-7.20),abs(wp.z-wz)));
  outgoingLight*=.78+.22*smoothstep(0.,.35,edge);`:`
  float falloff=min(wp.y,2.8-wp.y);
  outgoingLight*=.70+.30*smoothstep(.0,.52,falloff);
- float cAO=min(min(abs(wp.x),abs(wp.x-3.15)),min(abs(wp.z+.75),abs(wp.z-5.6)));
+ float cAO=min(min(abs(wp.x),abs(wp.x-3.40)),min(abs(wp.z+.75),abs(wp.z-5.6)));
  outgoingLight*=.82+.18*smoothstep(.0,.55,cAO);`)+'\n#include <opaque_fragment>');
  };mat.customProgramCacheKey=()=>isTile?'tile':'plaster'
 }
 shading(tile,true);shading(paint,false);
 
-for(let [x,z,a] of [[0,-.75,3.15],[3.15,1.6,3.80]]){barriers.push([x+a/2,z,a,.1]);Z(z,x,x+.32);Z(z,x+a-.32,x+a);b(x+a/2,.22,z,a-.64,.44,.1,paint);tops.push(b(x+a/2,2.58,z,a-.64,.44,.1,paint));b(x+a/2,1.4,z,a-.64,1.92,.025,new T.MeshBasicMaterial({map:x===0?living:bed})).castShadow=false;
+for(let [x,z,a] of [[0,-.75,3.40],[3.40,1.6,3.80]]){barriers.push([x+a/2,z,a,.1]);Z(z,x,x+.32);Z(z,x+a-.32,x+a);b(x+a/2,.22,z,a-.64,.44,.1,paint);tops.push(b(x+a/2,2.58,z,a-.64,.44,.1,paint));b(x+a/2,1.4,z,a-.64,1.92,.025,new T.MeshBasicMaterial({map:x===0?living:bed})).castShadow=false;
 b(x+a/2,.44,z+.05,a-.58,.046,.16,0x6e6358);
 for(let dx of [x+.32,x+a-.32])b(dx,1.4,z+.02,.035,1.92,.05,ink);for(let dy of [.45,2.35])b(x+a/2,dy,z+.02,a-.62,.035,.05,ink);
 let cols=x===0?3:2;for(let c=1;c<cols;c++)b(x+.32+c*(a-.64)/cols,1.4,z+.02,.03,1.92,.04,ink);
@@ -120,7 +120,7 @@ b(-1.22,.845,1.76,.31,.015,.41,0xc6cecd,oval);pipe(-1.22,.846,1.76,.028,.006,ste
 pipe(-1.40,.852,1.59,.024,.008,steel);pipe(-1.40,.895,1.59,.014,.085,steel);
 hose([[-1.40,.92,1.59],[-1.36,.96,1.59],[-1.31,.97,1.59],[-1.28,.94,1.59]],.011,steel);
 pipe(-1.28,.935,1.59,.013,.014,steel);round(-1.39,.952,1.59,.042,.01,.018,.004,steel);round(-1.408,.946,1.59,.008,.006,.008,.002,0x2563eb);
-for(let [x,z] of [[.07,.95],[3.076,2.4],[6.87,4.03]]){b(x,1.02,z,.025,.13,.24,w);for(let i of [-.07,0,.07])b(x,1.02,z+i,.031,.081,.044,0xdad5c9)}
+for(let [x,z] of [[.07,.95],[3.326,2.4],[7.12,4.03]]){b(x,1.02,z,.025,.13,.24,w);for(let i of [-.07,0,.07])b(x,1.02,z+i,.031,.081,.044,0xdad5c9)}
 
 hose([[-1.82,1.1,5.53],[-1.82,1.1,5.43],[-1.82,1.27,5.41],[-1.82,1.295,5.27],[-1.82,1.21,5.24]],.016,steel);
 pipe(-1.82,1.1,5.513,.052,.024,steel,'z');
@@ -161,39 +161,40 @@ function addTube(tx,ty,tz,dir='z'){
  pipe(tx,ty,tz,.021,1.13,glowMat,dir);
  for(let d of [-.56,.56])b(tx+(dir==='x'?d:0),ty+.009,tz+(dir==='z'?d:0),.055,.063,.04,0xb0aaa0);
 }
-addFan(1.575,1.81);addFan(5.05,3.60);
-addTube(1.575,2.731,3.78,'z');addTube(5.05,2.47,1.72,'x');addTube(-1.1,2.48,5.50,'x');
+addFan(1.70,1.81);addFan(5.30,3.60);
+addTube(1.70,2.731,3.78,'z');addTube(5.30,2.47,1.72,'x');addTube(-1.1,2.48,5.50,'x');
 for(let [lx,lz] of [[-.76,1.76],[-.76,2.70],[-.76,.54]]){let o=pipe(lx,2.38,lz,.09,.016,glowMat);tops.push(o)}
-for(let [x,z] of [[.074,.95],[3.076,2.4],[6.87,4.03]])for(let i of [-.066,0,.066])round(x,.998,z+i,.04,.056,.038,.004,0xe0dbcf);
-b(3.07,1.23,1.61,.13,2.46,.12,paint);b(3.07,2.42,.84,.13,.12,1.57,paint);
+for(let [x,z] of [[.074,.95],[3.326,2.4],[7.12,4.03]])for(let i of [-.066,0,.066])round(x,.998,z+i,.04,.056,.038,.004,0xe0dbcf);
+b(3.32,1.23,1.61,.13,2.46,.12,paint);b(3.32,2.42,.84,.13,.12,1.57,paint);
 pipe(2.42,.965,5.516,.056,.045,steel,'z');pipe(2.362,.965,5.461,.017,.158,steel,'x');
 for(let obj of S.children)if(obj.isMesh&&obj.position.y>2.25&&!walls.includes(obj)&&!tops.includes(obj))tops.push(obj);
 const roomLights=[];
-for(let [lx,ly,lz,li] of [[-1.3,2.3,4.7,1.45],[-.78,2.25,2.7,1.2],[-.78,2.25,.55,1.2],[-.78,2.15,1.78,1.1],[5.05,2.3,3.6,1.5],[1.58,2.45,3.7,1.1]]){let pl=new T.PointLight(0xfff5e4,li,4.8);pl.position.set(lx,ly,lz);pl.userData.base=li;S.add(pl);roomLights.push(pl)}
+for(let [lx,ly,lz,li] of [[-1.3,2.3,4.7,1.45],[-.78,2.25,2.7,1.2],[-.78,2.25,.55,1.2],[-.78,2.15,1.78,1.1],[5.30,2.3,3.6,1.5],[1.70,2.45,3.7,1.1]]){let pl=new T.PointLight(0xfff5e4,li,4.8);pl.position.set(lx,ly,lz);pl.userData.base=li;S.add(pl);roomLights.push(pl)}
 const doors=[],doorMeshes=[],doorMat=new T.MeshStandardMaterial({map:photoTex('door.jpg',0,0,1,1),bumpMap:stoneBump,bumpScale:.0012,roughness:.36,envMap:env,envMapIntensity:.38});
 const furnishGroup=new T.Group();furnishGroup.visible=false;S.add(furnishGroup);
 const fAdd=(x,y,z,a,h,d,m,g=box)=>{let o=new T.Mesh(g,m.isMaterial?m:(mats[m]??=new T.MeshStandardMaterial({color:m,roughness:.55})));o.position.set(x,y,z);o.scale.set(a,h,d);o.castShadow=o.receiveShadow=true;furnishGroup.add(o);return o};
 const fRound=(x,y,z,a,h,d,r,m)=>fAdd(x,y,z,1,1,1,m,new RoundedBoxGeometry(a,h,d,3,r));
 const sofaMat=new T.MeshStandardMaterial({color:0x6e7f74,roughness:.78}),woodMat=new T.MeshStandardMaterial({color:0x8c6747,roughness:.45,envMap:env,envMapIntensity:.3}),tvMat=new T.MeshStandardMaterial({color:0x111518,roughness:.18,metalness:.3,envMap:env,envMapIntensity:.8});
 // Hall: Plush 3-Seater Sofa + Cushions, Coffee Table, TV Console + 49" TV, Plant
-fRound(2.68,.18, .31,.80,.22,1.98,.05,sofaMat);
-for(let dz of [-.60,0,.60]){fRound(2.62,.34,.31+dz,.72,.14,.58,.05,0x7c8e82);fRound(2.94,.56,.31+dz,.16,.44,.56,.05,0x7c8e82)}
-for(let dz of [-.86,.86])fRound(2.68,.40,.31+dz,.74,.32,.14,.04,sofaMat);
-fRound(2.64,.46,-.38,.12,.28,.28,.04,0xd4e9a8);fRound(2.64,.46,.98,.12,.28,.28,.04,0xf5efe2);
-fRound(1.75,.22,.31,.55,.05,.95,.02,woodMat);for(let dx of [-.22,.22])for(let dz of [-.40,.40])fAdd(1.75+dx,.10,.31+dz,.03,.20,.03,ink);
-fRound(.22,.26,.31,.34,.36,1.40,.02,woodMat);
-const tvScreen=fRound(.08,1.25,.31,.04,.64,1.12,.015,tvMat);tvScreen.userData.onToggle=()=>{let on=!tvScreen.userData.on;tvScreen.userData.on=on;tvScreen.material=on?new T.MeshStandardMaterial({color:0x38bdf8,emissive:0x1e6091,emissiveIntensity:.85,roughness:.15}):tvMat;draw()};
+// Hall: Bigger Plush 3-Seater Sofa + Cushions, Coffee Table, TV Console + 55" TV
+fRound(2.88,.18,.31,.90,.22,2.28,.05,sofaMat);
+for(let dz of [-.70,0,.70]){fRound(2.81,.34,.31+dz,.82,.14,.68,.05,0x7c8e82);fRound(3.16,.56,.31+dz,.16,.46,.66,.05,0x7c8e82)}
+for(let dz of [-1.02,1.02])fRound(2.88,.40,.31+dz,.84,.34,.15,.04,sofaMat);
+fRound(2.83,.46,-.46,.12,.30,.30,.04,0xd4e9a8);fRound(2.83,.46,1.08,.12,.30,.30,.04,0xf5efe2);
+fRound(1.85,.22,.31,.62,.05,1.05,.02,woodMat);for(let dx of [-.24,.24])for(let dz of [-.44,.44])fAdd(1.85+dx,.10,.31+dz,.03,.20,.03,ink);
+fRound(.24,.26,.31,.38,.38,1.65,.02,woodMat);
+const tvScreen=fRound(.08,1.28,.31,.04,.78,1.36,.015,tvMat);tvScreen.userData.onToggle=()=>{let on=!tvScreen.userData.on;tvScreen.userData.on=on;tvScreen.material=on?new T.MeshStandardMaterial({color:0x38bdf8,emissive:0x1e6091,emissiveIntensity:.85,roughness:.15}):tvMat;draw()};
 fRound(.42,.18,-.35,.22,.36,.22,0xb87a56,new T.CylinderGeometry(.5,.38,1,20));fAdd(.42,.52,-.35,.32,.42,.32,0x3a6b47,new T.SphereGeometry(.5,16,12));
 fRound(.06,1.55,3.12,.03,.76,.56,.01,0x2b241d);fRound(.07,1.55,3.12,.02,.66,.46,.005,0xf5efe2);fRound(.075,1.62,3.12,.015,.28,.24,.005,0x3a6b47);
-// Bedroom: Queen Bed flush against right wall (x=6.90), Wardrobe in corner
-fRound(5.92,.22,3.10,1.95,.28,1.55,.04,woodMat);fRound(5.92,.42,3.10,1.88,.18,1.48,.04,0xf4f1ea);
-fRound(6.85,.68,3.10,.08,.75,1.55,.03,woodMat);for(let dz of [-.35,.35])fRound(6.66,.55,3.10+dz,.26,.10,.48,.03,0xffffff);
-fRound(5.62,.44,3.10,1.25,.16,1.46,.03,0x6e7f74);
-fRound(6.58,1.05,4.90,.58,2.08,1.15,.02,woodMat);fRound(6.28,1.05,4.90,.02,1.96,1.08,.01,0xdccbb5);
+// Bedroom: Bigger King Bed flush against right wall (x=7.15), Wardrobe in corner
+fRound(6.12,.22,3.10,2.05,.28,1.82,.04,woodMat);fRound(6.12,.42,3.10,1.98,.18,1.74,.04,0xf4f1ea);
+fRound(7.10,.68,3.10,.08,.78,1.82,.03,woodMat);for(let dz of [-.42,.42])fRound(6.90,.55,3.10+dz,.28,.11,.54,.03,0xffffff);
+fRound(5.80,.44,3.10,1.32,.16,1.72,.03,0x6e7f74);
+fRound(6.83,1.05,4.90,.58,2.08,1.15,.02,woodMat);fRound(6.53,1.05,4.90,.02,1.96,1.08,.01,0xdccbb5);
 // Bedroom PC Desk + Monitor + Chair (near window corner)
-fRound(3.85,.74,2.05,1.12,.04,.55,.015,woodMat);for(let dx of [-.50,.50])for(let dz of [-.22,.22])fAdd(3.85+dx,.36,2.05+dz,.03,.72,.03,ink);
-fRound(3.85,1.04,1.88,.62,.36,.03,.01,tvMat);fAdd(3.85,.82,1.88,.06,.14,.04,ink);fRound(3.85,.77,2.08,.36,.015,.13,.005,ink);
-fRound(3.85,.45,2.52,.44,.06,.44,.02,sofaMat);fRound(3.85,.72,2.72,.42,.46,.05,.02,sofaMat);fAdd(3.85,.22,2.52,.05,.42,.05,ink);
+fRound(4.10,.74,2.05,1.12,.04,.55,.015,woodMat);for(let dx of [-.50,.50])for(let dz of [-.22,.22])fAdd(4.10+dx,.36,2.05+dz,.03,.72,.03,ink);
+fRound(4.10,1.04,1.88,.62,.36,.03,.01,tvMat);fAdd(4.10,.82,1.88,.06,.14,.04,ink);fRound(4.10,.77,2.08,.36,.015,.13,.005,ink);
+fRound(4.10,.45,2.52,.44,.06,.44,.02,sofaMat);fRound(4.10,.72,2.72,.42,.46,.05,.02,sofaMat);fAdd(4.10,.22,2.52,.05,.42,.05,ink);
 // Kitchen: Gas Stove + Metallic Double-Door Fridge + Under-counter Stainless Dishwasher, Drawers & Cabinets
 fRound(-.85,.92,5.24,.62,.05,.44,.015,0x1a1d20);for(let dx of [-.16,.16])fAdd(-.85+dx,.95,5.24,.14,.02,.14,steel,new T.CylinderGeometry(.5,.5,1,20));
 const fridgeMat=new T.MeshStandardMaterial({color:0xcbd2d6,metalness:.55,roughness:.22,envMap:env,envMapIntensity:.8});
@@ -228,7 +229,7 @@ function makeDoor(hx,hz,len,dir,rotOpen,roomName){
  }
  doors.push(d);return d;
 }
-makeDoor(3.15,4.56,.88,'z',-Math.PI/2,'Bedroom');
+makeDoor(3.40,4.56,.88,'z',-Math.PI/2,'Bedroom');
 makeDoor(-1.26,2.23,.96,'x',-Math.PI/2,'Washroom');
 makeDoor(-1.26,1.29,.96,'x',Math.PI/2,'Toilet');
 function toggleDoor(d,force){
@@ -239,8 +240,8 @@ function toggleDoor(d,force){
  d.anim=requestAnimationFrame(step);
 }
 barriers.push([-1.125,5.24,2.15,.64],[-2.60,5.26,.84,.68],[-1.33,1.82,.53,.59],[-.78,.23,.46,.81]);
-const views={Layout:null,Hall:[1.58,5.3,0],Kitchen:[.55,4.45,-1.65],Basin:[.68,1.78,-1.57],Washroom:[-.78,1.66,Math.PI],Toilet:[-.78,2.03,0],Utility:[-1.45,4.45,-1.57],Bedroom:[4.25,4.95,.28]};
-for(let [name,x,z] of [['Kitchen',-1.15,4.55],['Utility',-2.6,4.72],['Washroom',-.78,2.77],['Basin',-.6,1.82],['Toilet',-.78,.39],['Bedroom',5.05,3.60],['Hall',1.58,1.82],['Entry',2.11,5.78]]){
+const views={Layout:null,Hall:[1.70,5.3,0],Kitchen:[.55,4.45,-1.65],Basin:[.68,1.78,-1.57],Washroom:[-.78,1.66,Math.PI],Toilet:[-.78,2.03,0],Utility:[-1.45,4.45,-1.57],Bedroom:[4.50,4.95,.28]};
+for(let [name,x,z] of [['Kitchen',-1.15,4.55],['Utility',-2.6,4.72],['Washroom',-.78,2.77],['Basin',-.6,1.82],['Toilet',-.78,.39],['Bedroom',5.30,3.60],['Hall',1.70,1.82],['Entry',2.11,5.78]]){
 let c=document.createElement('canvas');c.width=512;c.height=116;let g=c.getContext('2d');g.fillStyle='#163e35';g.beginPath();g.roundRect(2,2,508,112,54);g.fill();g.fillStyle='white';g.font='500 55px Arial';g.textAlign='center';g.fillText(name,256,78);let map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;let tag=new T.Sprite(new T.SpriteMaterial({map,depthTest:false}));tag.renderOrder=100;tag.position.set(x,1.08,z);tag.scale.set(1.44,.326,1);tag.name=name==='Entry'?'Hall':name;S.add(tag);tags.push(tag)}
 const $=id=>document.getElementById(id),photo=$('photo'),stage360=$('stage360'),viewWrap=$('viewWrap'),hotspots=$('hotspots'),buttons=[],clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),ray=new T.Raycaster(),cursor=new T.Vector2();
 let pos=[1.46,5.3],target=[1.25,2.9],angle=0,pitch=-.31,zoom=1,layout=false,anim,active,photoMode=false,px=50,py=50,pzoom=1;
@@ -300,12 +301,12 @@ function step(now){let t=clamp((now-begin)/duration,0,1),u=t*t*(3-2*t),d=u*total
 anim=requestAnimationFrame(step)}
 
 for(let k of Object.keys(views)){let m=document.createElement('button');m.textContent=k;m.onclick=()=>travel(k);document.querySelector('nav').append(m);buttons.push(m)}
-function safe(x,z){return !(x<-.18&&z<-.015)&& rooms.some(([a,c,d,e])=>x>=a&&x<=a+d&&z>=c&&z<=c+e)&&x> -3.18&&x<6.78&&z>-.57&&z<5.43&&!(x>3.15&&z<1.76)&&!barriers.some(([i,j,u,v])=>Math.abs(x-i)<u/2+.105&&Math.abs(z-j)<v/2+.105)}
+function safe(x,z){return !(x<-.18&&z<-.015)&& rooms.some(([a,c,d,e])=>x>=a&&x<=a+d&&z>=c&&z<=c+e)&&x> -3.18&&x<7.03&&z>-.57&&z<5.43&&!(x>3.40&&z<1.76)&&!barriers.some(([i,j,u,v])=>Math.abs(x-i)<u/2+.105&&Math.abs(z-j)<v/2+.105)}
 function walk(x,z){cancelAnimationFrame(anim);let [u,v]=pos,dx=x-u,dz=z-v,len=Math.hypot(dx,dz);if(len<.04)return;let t=0;for(let i=1;i<=160;i++){if(!safe(u+dx*i/160,v+dz*i/160))break;t=i/160}
 if(t<.01)return;ring.visible=true;ring.position.set(u+dx*t,.025,v+dz*t);
 let start=performance.now(),ms=clamp(len*t*360,260,1050);
-function tick(now){let f=clamp((now-start)/ms,0,1),q=t*f*f*(3-2*f);pos=[u+dx*q,v+dz*q];if(f===1){ring.visible=false;let [a,b]=pos;mark(a< -1.8&&b>3.92?'Utility':a>3.15?'Bedroom':a>=0?'Hall':b>3.92?'Kitchen':b>2.23?'Washroom':b<1.29?'Toilet':'Basin')}else anim=requestAnimationFrame(tick);draw()}anim=requestAnimationFrame(tick)}
-function aim(e){cursor.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);ray.setFromCamera(cursor,C);if(layout){let hit=ray.intersectObjects(tags)[0];if(hit)return select(hit.object.name)}let dhit=ray.intersectObjects(doorMeshes)[0];if(dhit){toggleDoor(dhit.object.userData.door);return}let fhitObj=ray.intersectObjects(furnishGroup.children)[0];if(fhitObj&&fhitObj.object.userData.onToggle){fhitObj.object.userData.onToggle();return}let swHit=ray.intersectObjects(S.children.filter(o=>o.isMesh&&o.position.y>0.9&&o.position.y<1.2&&o.scale.x<.2&&o.scale.y<.2))[0];if(swHit){let on=glowMat.color.getHex()!==0xffffff;glowMat.color.setHex(on?0xffffff:0x555555);roomLights.forEach(l=>l.intensity=on?l.userData.base:0);draw();return}if(layout){let fhit=ray.intersectObjects(floors)[0];if(fhit){let a=fhit.point.x,d=fhit.point.z;if(safe(a,d)){select('Hall');pos=[a,d];mark(a< -1.8&&d>3.92?'Utility':a>3.15?'Bedroom':a>=0?'Hall':d>3.92?'Kitchen':d>2.23?'Washroom':d<1.29?'Toilet':'Basin');draw()}}return}let hit=ray.intersectObjects(floors)[0];if(hit){let a=hit.point.x,d=hit.point.z;if(safe(a,d)&&!segment(pos,[a,d])){let k=a>3.15?'Bedroom':a>=0?'Hall':d>3.92?'Kitchen':d>2.23?'Washroom':d<1.29?'Toilet':'Basin';if(k!==active)return travel(k)}walk(a,d)}else walk(pos[0]+ray.ray.direction.x*1.1,pos[1]+ray.ray.direction.z*1.1)}
+function tick(now){let f=clamp((now-start)/ms,0,1),q=t*f*f*(3-2*f);pos=[u+dx*q,v+dz*q];if(f===1){ring.visible=false;let [a,b]=pos;mark(a< -1.8&&b>3.92?'Utility':a>3.40?'Bedroom':a>=0?'Hall':b>3.92?'Kitchen':b>2.23?'Washroom':b<1.29?'Toilet':'Basin')}else anim=requestAnimationFrame(tick);draw()}anim=requestAnimationFrame(tick)}
+function aim(e){cursor.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);ray.setFromCamera(cursor,C);if(layout){let hit=ray.intersectObjects(tags)[0];if(hit)return select(hit.object.name)}let dhit=ray.intersectObjects(doorMeshes)[0];if(dhit){toggleDoor(dhit.object.userData.door);return}let fhitObj=ray.intersectObjects(furnishGroup.children)[0];if(fhitObj&&fhitObj.object.userData.onToggle){fhitObj.object.userData.onToggle();return}let swHit=ray.intersectObjects(S.children.filter(o=>o.isMesh&&o.position.y>0.9&&o.position.y<1.2&&o.scale.x<.2&&o.scale.y<.2))[0];if(swHit){let on=glowMat.color.getHex()!==0xffffff;glowMat.color.setHex(on?0xffffff:0x555555);roomLights.forEach(l=>l.intensity=on?l.userData.base:0);draw();return}if(layout){let fhit=ray.intersectObjects(floors)[0];if(fhit){let a=fhit.point.x,d=fhit.point.z;if(safe(a,d)){select('Hall');pos=[a,d];mark(a< -1.8&&d>3.92?'Utility':a>3.40?'Bedroom':a>=0?'Hall':d>3.92?'Kitchen':d>2.23?'Washroom':d<1.29?'Toilet':'Basin');draw()}}return}let hit=ray.intersectObjects(floors)[0];if(hit){let a=hit.point.x,d=hit.point.z;if(safe(a,d)&&!segment(pos,[a,d])){let k=a>3.40?'Bedroom':a>=0?'Hall':d>3.92?'Kitchen':d>2.23?'Washroom':d<1.29?'Toilet':'Basin';if(k!==active)return travel(k)}walk(a,d)}else walk(pos[0]+ray.ray.direction.x*1.1,pos[1]+ray.ray.direction.z*1.1)}
 let pts=new Map(),origin,moved,panning=false;const dist=()=>{let [a,b]=pts.values();return Math.hypot(a.x-b.x,a.y-b.y)};
 E.oncontextmenu=e=>e.preventDefault();
 E.onpointerdown=e=>{cancelAnimationFrame(anim);ring.visible=false;E.setPointerCapture(e.pointerId);origin=e;moved=pts.size>0;panning=layout&&(e.button===2||e.button===1||e.shiftKey);pts.set(e.pointerId,e)};
