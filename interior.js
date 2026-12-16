@@ -183,7 +183,8 @@ fRound(2.64,.46,-.38,.12,.28,.28,.04,0xd4e9a8);fRound(2.64,.46,.98,.12,.28,.28,.
 fRound(1.75,.22,.31,.55,.05,.95,.02,woodMat);for(let dx of [-.22,.22])for(let dz of [-.40,.40])fAdd(1.75+dx,.10,.31+dz,.03,.20,.03,ink);
 fRound(.22,.26,.31,.34,.36,1.40,.02,woodMat);
 const tvScreen=fRound(.08,1.25,.31,.04,.64,1.12,.015,tvMat);tvScreen.userData.onToggle=()=>{let on=!tvScreen.userData.on;tvScreen.userData.on=on;tvScreen.material=on?new T.MeshStandardMaterial({color:0x38bdf8,emissive:0x1e6091,emissiveIntensity:.85,roughness:.15}):tvMat;draw()};
-fAdd(.42,.18,-.35,.22,.36,.22,0xb87a56,new T.CylinderGeometry(.5,.38,1,20));fAdd(.42,.52,-.35,.32,.42,.32,0x3a6b47,new T.SphereGeometry(.5,16,12));
+fRound(.42,.18,-.35,.22,.36,.22,0xb87a56,new T.CylinderGeometry(.5,.38,1,20));fAdd(.42,.52,-.35,.32,.42,.32,0x3a6b47,new T.SphereGeometry(.5,16,12));
+fRound(.06,1.55,3.12,.03,.76,.56,.01,0x2b241d);fRound(.07,1.55,3.12,.02,.66,.46,.005,0xf5efe2);fRound(.075,1.62,3.12,.015,.28,.24,.005,0x3a6b47);
 // Bedroom: Queen Bed flush against right wall (x=6.90), Wardrobe in corner
 fRound(5.92,.22,3.10,1.95,.28,1.55,.04,woodMat);fRound(5.92,.42,3.10,1.88,.18,1.48,.04,0xf4f1ea);
 fRound(6.85,.68,3.10,.08,.75,1.55,.03,woodMat);for(let dz of [-.35,.35])fRound(6.66,.55,3.10+dz,.26,.10,.48,.03,0xffffff);
